@@ -1,111 +1,112 @@
+import asyncio
 import os
-import random
-import time
+import textwrap
 import requests
+import edge_tts
+import arabic_reshaper
+from bidi.algorithm import get_display
+from PIL import Image, ImageDraw, ImageFont
+from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
 from google import genai
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 FB_PAGE_ID = os.environ["FB_PAGE_ID"]
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
-IG_USER_ID = os.environ.get("IG_USER_ID", "").strip()
-GITHUB_REPO = os.environ.get("GITHUB_REPOSITORY", "")
-GITHUB_REF = os.environ.get("GITHUB_REF_NAME", "main")
-
 GRAPH_VERSION = "v21.0"
 
 
-def generate_video_caption():
+def shape_ar(text):
+    return get_display(arabic_reshaper.reshape(text))
+
+
+def get_font(size):
+    for p in [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+    ]:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+
+def generate_script():
     client = genai.Client(api_key=GEMINI_API_KEY)
     prompt = """
-اكتب وصفاً قصيراً ومشوقاً لفيديو ريلز (Reels) لتطبيق "ديوني" لإدارة ديون المحلات والزبائن بدون إنترنت.
-الشروط:
-- سطر أول جذاب يشجع المشاهد يكمّل الفيديو.
-- إشارة سريعة لمميزات: بدون نت، كشف حساب PDF، تذكير واتساب وSMS، فصل ديون الزبائن عن التجار.
-- اختم بـ: اكتب "تفاصيل" بالتعليقات أو تواصل واتساب فوراً: https://wa.me/972598772126
-- أضف 5 هاشتاجات مناسبة للريلز والتجارة.
-- لا تكتب أي مقدمات.
+اكتب سيناريو قصير جداً (3 جمل فقط، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" لإدارة ديون المحلات بدون إنترنت.
+أعطني الرد بهذا الشكل فقط:
+LINE1: جملة خطافة عن مشكلة نسيان الديون أو ضياع الدفتر الورقي
+LINE2: الحل مع تطبيق ديوني (بدون نت، كشف حساب PDF، تذكير واتساب)
+LINE3: دعوة سريعة للتواصل على واتساب لتفعيل النسخة
+CAPTION: وصف قصير للمنشور مع رابط https://wa.me/972598772126 و4 هاشتاجات.
 """
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-    )
-    return response.text.strip()
+    txt = client.models.generate_content(model="gemini-2.5-flash", contents=prompt).text.strip()
+    lines = ["لسا بتسجل ديون محلك على دفتر ورق؟", "مع تطبيق ديوني كل حساباتك محفوظة بدون إنترنت وبضغطة زر!", "تواصل معنا على واتساب الآن لتفعيل نسختك!"]
+    caption = txt
+    for ln in txt.splitlines():
+        if ln.startswith("LINE1:"):
+            lines[0] = ln.replace("LINE1:", "").strip()
+        elif ln.startswith("LINE2:"):
+            lines[1] = ln.replace("LINE2:", "").strip()
+        elif ln.startswith("LINE3:"):
+            lines[2] = ln.replace("LINE3:", "").strip()
+        elif ln.startswith("CAPTION:"):
+            caption = txt[txt.find("CAPTION:") + len("CAPTION:"):].strip()
+            break
+    return lines, caption
 
 
-def pick_media(folder, extensions):
-    if not os.path.isdir(folder):
-        raise FileNotFoundError(f"المجلد {folder} غير موجود!")
-    files = [
-        f for f in os.listdir(folder)
-        if f.lower().endswith(extensions)
-    ]
-    if not files:
-        raise FileNotFoundError(f"مجلد {folder} فارغ! أضف ملفات فيديو .mp4 أولاً.")
-    return random.choice(files)
+def make_slide(text, idx):
+    W, H = 1080, 1920
+    colors = [(14, 77, 56), (18, 56, 82), (24, 62, 48)]
+    img = Image.new("RGB", (W, H), colors[idx % len(colors)])
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle((70, 120, W - 70, H - 120), radius=60, outline=(218, 179, 86), width=6)
+
+    font_top = get_font(48)
+    draw.text((W // 2, 240), shape_ar("تطبيق ديوني"), font=font_top, fill=(218, 179, 86), anchor="mm")
+
+    font_main = get_font(66)
+    wrapped = textwrap.wrap(text, width=18)
+    y = H // 2 - (len(wrapped) * 45)
+    for w in wrapped:
+        draw.text((W // 2, y), shape_ar(w), font=font_main, fill=(255, 255, 255), anchor="mm")
+        y += 105
+
+    path = f"slide_{idx}.png"
+    img.save(path, "PNG")
+    return path
+
+
+async def make_voice(text, out_audio):
+    communicate = edge_tts.Communicate(text, voice="ar-JO-TaimNeural")
+    await communicate.save(out_audio)
+
+
+def build_video(lines, out_video="generated_reel.mp4"):
+    clips = []
+    for i, line in enumerate(lines):
+        slide = make_slide(line, i)
+        audio_path = f"voice_{i}.mp3"
+        asyncio.run(make_voice(line, audio_path))
+        audio_clip = AudioFileClip(audio_path)
+        img_clip = ImageClip(slide).set_duration(audio_clip.duration + 0.4).set_audio(audio_clip)
+        clips.append(img_clip)
+    final = concatenate_videoclips(clips, method="compose")
+    final.write_videofile(out_video, fps=24, codec="libx264", audio_codec="aac")
+    return out_video
 
 
 def post_video_facebook(caption, video_path):
     url = f"https://graph-video.facebook.com/{GRAPH_VERSION}/{FB_PAGE_ID}/videos"
-    with open(video_path, "rb") as vid:
-        files = {"source": vid}
-        data = {
-            "description": caption,
-            "access_token": FB_ACCESS_TOKEN,
-        }
-        r = requests.post(url, data=data, files=files, timeout=180)
+    with open(video_path, "rb") as v:
+        r = requests.post(url, data={"description": caption, "access_token": FB_ACCESS_TOKEN}, files={"source": v}, timeout=180)
     print("Facebook Video Status:", r.status_code, r.text)
     r.raise_for_status()
-    return r.json()
-
-
-def post_reel_instagram(caption, video_filename):
-    if not IG_USER_ID or not GITHUB_REPO:
-        print("تم تخطي إنستغرام: IG_USER_ID غير مضاف.")
-        return
-
-    video_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_REF}/videos/{video_filename}"
-    create_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{IG_USER_ID}/media"
-    r1 = requests.post(create_url, data={
-        "media_type": "REELS",
-        "video_url": video_url,
-        "caption": caption,
-        "access_token": FB_ACCESS_TOKEN,
-    }, timeout=60)
-    print("IG Reel Create:", r1.status_code, r1.text)
-    if r1.status_code != 200:
-        return
-
-    creation_id = r1.json().get("id")
-    # انتظار معالجة الفيديو على سيرفرات إنستغرام
-    for _ in range(12):
-        status_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{creation_id}"
-        st = requests.get(status_url, params={
-            "fields": "status_code",
-            "access_token": FB_ACCESS_TOKEN,
-        }, timeout=30).json()
-        print("IG Reel Status:", st)
-        if st.get("status_code") == "FINISHED":
-            break
-        if st.get("status_code") == "ERROR":
-            print("فشلت معالجة الفيديو على إنستغرام.")
-            return
-        time.sleep(10)
-
-    publish_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{IG_USER_ID}/media_publish"
-    r2 = requests.post(publish_url, data={
-        "creation_id": creation_id,
-        "access_token": FB_ACCESS_TOKEN,
-    }, timeout=60)
-    print("IG Reel Publish:", r2.status_code, r2.text)
 
 
 if __name__ == "__main__":
-    filename = pick_media("videos", (".mp4", ".mov"))
-    video_path = os.path.join("videos", filename)
-    caption = generate_video_caption()
-
-    print("=== النص المولّد ===\n", caption)
-    print("=== الفيديو المختار ===\n", video_path)
-
+    lines, caption = generate_script()
+    print("SCRIPT:", lines)
+    video_path = build_video(lines)
     post_video_facebook(caption, video_path)
-    post_reel_instagram(caption, filename)
