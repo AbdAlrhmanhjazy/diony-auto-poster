@@ -26,6 +26,46 @@ FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
 PIXABAY_API_KEY = os.environ["PIXABAY_API_KEY"]
 GRAPH_VERSION = "v21.0"
 
+# أصوات عربية متنوعة عشان ما يكون نفس المعلّق كل مرة
+ARABIC_VOICES = [
+    "ar-JO-TaimNeural",
+    "ar-EG-ShakirNeural",
+    "ar-SA-HamedNeural",
+]
+
+# ألوان خلفيات أنيقة تتغير في كل فيديو لمشهد التطبيق
+THEME_COLORS = [
+    (11, 56, 42, 255),   # أخضر داكن
+    (18, 38, 58, 255),   # أزرق ليلي
+    (36, 36, 42, 255),   # رمادي فحمي
+    (45, 28, 48, 255),   # بنفسجي داكن
+]
+
+# قائمة واسعة من كلمات البحث لضمان فيديوهات مختلفة في كل مرة
+VIDEO_QUERIES = [
+    "smartphone charging cable",
+    "cashier counting money",
+    "grocery store counter",
+    "shop owner smartphone",
+    "man paying phone store",
+    "small business owner phone",
+    "retail store checkout",
+    "holding smartphone store",
+    "merchant counting cash",
+    "convenience store shelves",
+    "mobile phone screen hand",
+    "storekeeper working",
+]
+
+# مواضيع مختلفة يتحدث عنها Gemini في كل فيديو
+SCRIPT_ANGLES = [
+    "مشكلة نسيان الديون الصغيرة اليومية في نقاط شحن الجوالات وبسطات الدخان",
+    "ضياع أو تلف الدفتر الورقي وكيف تطبيق ديوني بيحفظ كل الحسابات بدون إنترنت",
+    "إرسال كشف حساب PDF رسمي وتذكير واتساب للزبائن بضغطة زر",
+    "تنظيم حسابات الزبائن والموردين (التجار) في مكان واحد بسرعة وقت الضغط",
+    "الفرق بين الشغل الفوضوي على الورق والشغل المرتب مع تطبيق ديوني",
+]
+
 
 def get_font(size):
     for p in [
@@ -40,13 +80,15 @@ def get_font(size):
 
 def generate_script():
     client = genai.Client(api_key=GEMINI_API_KEY)
-    prompt = """
+    angle = random.choice(SCRIPT_ANGLES)
+    prompt = f"""
 اكتب سيناريو قصير جداً وحماسي باللهجة العربية القريبة للناس (3 جمل مترابطة وسلسة في النطق، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" المخصص حصرياً لـ:
 نقاط شحن الجوالات، البقالات والمحلات التجارية، وبسطات الدخان.
+ركز في هذا الفيديو تحديداً على الزاوية التالية: {angle}
 لا تضع نقاطاً كثيرة أو فواصل طويلة تقطع الكلام.
 أعطني الرد بهذا الشكل فقط:
-LINE1: جملة خطافة سريعة تخاطب صاحب نقطة شحن أو محل أو بسطة دخان عن ضياع الديون اليومية في الدفتر الورقي
-LINE2: الحل مع تطبيق ديوني (افتح التطبيق وسجّل كل زبون وتاجر بدون نت مع كشف حساب PDF وتذكير واتساب)
+LINE1: جملة خطافة سريعة تخاطب صاحب نقطة شحن أو محل أو بسطة دخان
+LINE2: الحل مع تطبيق ديوني (بدون نت، كشف حساب PDF، تذكير واتساب)
 LINE3: دعوة سريعة للتواصل على واتساب لتفعيل نسختك الآن
 CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان مع رابط https://wa.me/972598772126 و4 هاشتاجات.
 """
@@ -72,20 +114,23 @@ CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن وال�
     return lines, caption
 
 
-def download_pixabay_video(query, out_path):
+def download_pixabay_video(query, out_path, used_ids):
     url = "https://pixabay.com/api/videos/"
     params = {
         "key": PIXABAY_API_KEY,
         "q": query,
         "video_type": "film",
-        "per_page": 5,
+        "per_page": 30,  # زيادة النتائج لمنع التكرار
     }
     r = requests.get(url, params=params, timeout=30)
     r.raise_for_status()
-    hits = r.json().get("hits", [])
+    hits = [h for h in r.json().get("hits", []) if h.get("id") not in used_ids]
+    if not hits:
+        hits = r.json().get("hits", [])
     if not hits:
         raise ValueError(f"No Pixabay video found for query: {query}")
     video = random.choice(hits)
+    used_ids.add(video.get("id"))
     videos = video.get("videos", {})
     video_info = videos.get("large") or videos.get("medium") or videos.get("small")
     video_url = video_info["url"]
@@ -106,12 +151,11 @@ def get_random_screenshot():
     return random.choice(files)
 
 
-def make_app_scene_image(text, shot_path, out_path="app_scene.png"):
+def make_app_scene_image(text, shot_path, bg_color, out_path="app_scene.png"):
     W, H = 1080, 1920
-    img = Image.new("RGBA", (W, H), (11, 56, 42, 255))
+    img = Image.new("RGBA", (W, H), bg_color)
     draw = ImageDraw.Draw(img)
 
-    # شريط علوي
     draw.rounded_rectangle(
         (W // 2 - 210, 115, W // 2 + 210, 205),
         radius=30,
@@ -129,7 +173,6 @@ def make_app_scene_image(text, shot_path, out_path="app_scene.png"):
         direction="rtl",
     )
 
-    # عرض لقطة شاشة حقيقية من داخل التطبيق في منتصف الشاشة
     if shot_path and os.path.exists(shot_path):
         shot = Image.open(shot_path).convert("RGBA")
         shot.thumbnail((720, 1080), Image.Resampling.LANCZOS)
@@ -144,7 +187,6 @@ def make_app_scene_image(text, shot_path, out_path="app_scene.png"):
         )
         img.paste(shot, (px, py), shot)
 
-    # صندوق النص بالأسفل
     draw.rounded_rectangle(
         (60, 1420, W - 60, 1760),
         radius=35,
@@ -175,7 +217,6 @@ def make_text_overlay(text, idx):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # شريط داكن شفاف خلف العنوان العلوي
     draw.rounded_rectangle(
         (W // 2 - 210, 115, W // 2 + 210, 205),
         radius=30,
@@ -193,7 +234,6 @@ def make_text_overlay(text, idx):
         direction="rtl",
     )
 
-    # الصندوق الأوسط للنص الرئيسي
     draw.rounded_rectangle(
         (60, H // 2 - 220, W - 60, H // 2 + 220),
         radius=40,
@@ -221,37 +261,39 @@ def make_text_overlay(text, idx):
     return path
 
 
-async def make_voice(text, out_audio):
+async def make_voice(text, out_audio, voice_name):
     communicate = edge_tts.Communicate(
-        text, voice="ar-JO-TaimNeural", rate="+12%"
+        text, voice=voice_name, rate="+12%"
     )
     await communicate.save(out_audio)
 
 
 def build_video(lines, out_video="generated_reel.mp4"):
-    queries = [
-        "shop owner smartphone",
-        "grocery store cashier",
-        "man paying phone store",
-    ]
+    voice_name = random.choice(ARABIC_VOICES)
+    bg_color = random.choice(THEME_COLORS)
+    chosen_queries = random.sample(VIDEO_QUERIES, k=len(lines))
+    used_ids = set()
+    print(f"Using voice: {voice_name} | queries: {chosen_queries}")
+
     clips = []
     shot_path = get_random_screenshot()
 
     for i, line in enumerate(lines):
         audio_path = f"voice_{i}.mp3"
-        asyncio.run(make_voice(line, audio_path))
+        asyncio.run(make_voice(line, audio_path, voice_name))
         audio_clip = AudioFileClip(audio_path)
         duration = audio_clip.duration
 
-        # المشهد الأوسط (رقم 1) يعرض واجهة التطبيق الحقيقية إذا توفرت في مجلد screenshots
         if i == 1 and shot_path:
-            scene_img = make_app_scene_image(line, shot_path, f"app_scene_{i}.png")
+            scene_img = make_app_scene_image(
+                line, shot_path, bg_color, f"app_scene_{i}.png"
+            )
             composed = ImageClip(scene_img).set_duration(duration).set_audio(audio_clip)
             clips.append(composed)
             continue
 
         raw_video = f"bg_{i}.mp4"
-        download_pixabay_video(queries[i % len(queries)], raw_video)
+        download_pixabay_video(chosen_queries[i], raw_video, used_ids)
         bg_clip = VideoFileClip(raw_video).without_audio()
 
         if bg_clip.duration < duration:
