@@ -27,18 +27,19 @@ def get_font(size):
 def generate_post():
     client = genai.Client(api_key=GEMINI_API_KEY)
     prompt = """
-اكتب منشوراً ترويجياً قصيراً وجذاباً لتطبيق "ديوني" لإدارة ديون المحلات والزبائن بدون إنترنت.
+اكتب منشوراً ترويجياً قصيراً وجذاباً لتطبيق "ديوني" المخصص حصرياً لـ:
+نقاط شحن الجوالات، المحلات والبقالات، وبسطات الدخان.
 أعطني الرد بهذا الشكل فقط:
-HEADLINE: عنوان رئيسي قصير جداً (3 إلى 5 كلمات) للصورة
+HEADLINE: عنوان رئيسي قصير جداً (3 إلى 5 كلمات) للصورة يخاطب أصحاب نقاط الشحن أو المحلات أو بسطات الدخان
 BODY: جملة واحدة قصيرة عن ميزة في التطبيق (بدون نت، كشف حساب PDF، تذكير واتساب)
-CAPTION: وصف قصير للمنشور على فيسبوك مع رابط https://wa.me/972598772126 و4 هاشتاجات.
+CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان مع رابط https://wa.me/972598772126 و4 هاشتاجات.
 """
     txt = client.models.generate_content(
         model="gemini-3.5-flash-lite", contents=prompt
     ).text.strip()
 
-    headline = "رتّب ديون محلك بسهولة"
-    body = "تطبيق ديوني يعمل 100% بدون إنترنت مع كشوفات حساب PDF وتذكير واتساب."
+    headline = "ديون محلك وبسطتك بأمان"
+    body = "تطبيق ديوني لنقاط الشحن والمحلات وبسطات الدخان — يعمل بدون إنترنت."
     caption = txt
 
     for ln in txt.splitlines():
@@ -57,10 +58,10 @@ def fetch_pixabay_image(W, H):
     if not PIXABAY_API_KEY:
         return None
     queries = [
-        "small shop owner",
+        "smartphone charging",
         "grocery store counter",
-        "business smartphone accounting",
-        "retail store cashier",
+        "cashier counting money",
+        "convenience store shop",
     ]
     url = "https://pixabay.com/api/"
     params = {
@@ -80,7 +81,6 @@ def fetch_pixabay_image(W, H):
         img_resp.raise_for_status()
         bg = Image.open(BytesIO(img_resp.content)).convert("RGB")
 
-        # قص الصورة لتناسب المقاس المربع مع الحفاظ على التناسب
         bg_ratio = bg.width / bg.height
         target_ratio = W / H
         if bg_ratio > target_ratio:
@@ -106,12 +106,10 @@ def make_image(headline, body, out_path="generated_post.png"):
     else:
         base = bg.convert("RGBA")
 
-    # طبقة داكنة شفافة لوضوح النص العربي
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 145))
+    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 150))
     img = Image.alpha_composite(base, overlay)
     draw = ImageDraw.Draw(img)
 
-    # إطار ذهبي أنيق
     draw.rounded_rectangle(
         (45, 45, W - 45, H - 45),
         radius=45,
@@ -119,7 +117,6 @@ def make_image(headline, body, out_path="generated_post.png"):
         width=6,
     )
 
-    # اسم التطبيق في الأعلى
     font_top = get_font(46)
     draw.text(
         (W // 2, 140),
@@ -130,8 +127,7 @@ def make_image(headline, body, out_path="generated_post.png"):
         direction="rtl",
     )
 
-    # العنوان الرئيسي
-    font_head = get_font(68)
+    font_head = get_font(66)
     head_lines = textwrap.wrap(headline, width=20)
     y = H // 2 - 120
     for ln in head_lines:
@@ -145,7 +141,6 @@ def make_image(headline, body, out_path="generated_post.png"):
         )
         y += 95
 
-    # النص الفرعي
     font_body = get_font(44)
     body_lines = textwrap.wrap(body, width=30)
     y += 40
@@ -160,7 +155,6 @@ def make_image(headline, body, out_path="generated_post.png"):
         )
         y += 68
 
-    # دعوة للتواصل في الأسفل
     font_cta = get_font(38)
     draw.text(
         (W // 2, H - 125),
