@@ -1,7 +1,7 @@
+import glob
 import os
 import random
 import textwrap
-from io import BytesIO
 import requests
 from PIL import Image, ImageDraw, ImageFont
 from google import genai
@@ -9,7 +9,6 @@ from google import genai
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 FB_PAGE_ID = os.environ["FB_PAGE_ID"]
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
-PIXABAY_API_KEY = os.environ.get("PIXABAY_API_KEY")
 GRAPH_VERSION = "v21.0"
 
 
@@ -30,8 +29,8 @@ def generate_post():
 اكتب منشوراً ترويجياً قصيراً وجذاباً لتطبيق "ديوني" المخصص حصرياً لـ:
 نقاط شحن الجوالات، المحلات والبقالات، وبسطات الدخان.
 أعطني الرد بهذا الشكل فقط:
-HEADLINE: عنوان رئيسي قصير جداً (3 إلى 5 كلمات) للصورة يخاطب أصحاب نقاط الشحن أو المحلات أو بسطات الدخان
-BODY: جملة واحدة قصيرة عن ميزة في التطبيق (بدون نت، كشف حساب PDF، تذكير واتساب)
+HEADLINE: عنوان رئيسي قصير جداً (3 إلى 5 كلمات) للصورة
+BODY: جملة واحدة قصيرة تصف ميزة في التطبيق (بدون نت، كشف حساب PDF، تذكير واتساب)
 CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان مع رابط https://wa.me/972598772126 و4 هاشتاجات.
 """
     txt = client.models.generate_content(
@@ -54,72 +53,33 @@ CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن وال�
     return headline, body, caption
 
 
-def fetch_pixabay_image(W, H):
-    if not PIXABAY_API_KEY:
+def get_random_screenshot():
+    files = []
+    for ext in ("*.png", "*.jpg", "*.jpeg"):
+        files.extend(glob.glob(os.path.join("screenshots", ext)))
+    if not files:
         return None
-    queries = [
-        "smartphone charging",
-        "grocery store counter",
-        "cashier counting money",
-        "convenience store shop",
-    ]
-    url = "https://pixabay.com/api/"
-    params = {
-        "key": PIXABAY_API_KEY,
-        "q": random.choice(queries),
-        "image_type": "photo",
-        "per_page": 5,
-    }
-    try:
-        r = requests.get(url, params=params, timeout=30)
-        r.raise_for_status()
-        hits = r.json().get("hits", [])
-        if not hits:
-            return None
-        img_url = random.choice(hits)["largeImageURL"]
-        img_resp = requests.get(img_url, timeout=30)
-        img_resp.raise_for_status()
-        bg = Image.open(BytesIO(img_resp.content)).convert("RGB")
-
-        bg_ratio = bg.width / bg.height
-        target_ratio = W / H
-        if bg_ratio > target_ratio:
-            new_w = int(bg.height * target_ratio)
-            left = (bg.width - new_w) // 2
-            bg = bg.crop((left, 0, left + new_w, bg.height))
-        else:
-            new_h = int(bg.width / target_ratio)
-            top = (bg.height - new_h) // 2
-            bg = bg.crop((0, top, bg.width, top + new_h))
-        return bg.resize((W, H), Image.Resampling.LANCZOS)
-    except Exception as e:
-        print("Pixabay image fallback:", e)
-        return None
+    return random.choice(files)
 
 
 def make_image(headline, body, out_path="generated_post.png"):
     W, H = 1080, 1080
-    bg = fetch_pixabay_image(W, H)
-
-    if bg is None:
-        base = Image.new("RGBA", (W, H), (14, 77, 56, 255))
-    else:
-        base = bg.convert("RGBA")
-
-    overlay = Image.new("RGBA", (W, H), (0, 0, 0, 150))
-    img = Image.alpha_composite(base, overlay)
+    # خلفية خضراء داكنة فخمة متناسقة مع هوية ديوني
+    img = Image.new("RGBA", (W, H), (11, 56, 42, 255))
     draw = ImageDraw.Draw(img)
 
+    # إطار ذهبي خارجي
     draw.rounded_rectangle(
-        (45, 45, W - 45, H - 45),
-        radius=45,
+        (30, 30, W - 30, H - 30),
+        radius=40,
         outline=(218, 179, 86, 235),
-        width=6,
+        width=5,
     )
 
-    font_top = get_font(46)
+    # العنوان العلوي
+    font_top = get_font(36)
     draw.text(
-        (W // 2, 140),
+        (W // 2, 85),
         "تطبيق ديوني",
         font=font_top,
         fill=(218, 179, 86, 255),
@@ -127,24 +87,51 @@ def make_image(headline, body, out_path="generated_post.png"):
         direction="rtl",
     )
 
-    font_head = get_font(66)
-    head_lines = textwrap.wrap(headline, width=20)
-    y = H // 2 - 120
-    for ln in head_lines:
+    font_head = get_font(54)
+    draw.text(
+        (W // 2, 155),
+        headline,
+        font=font_head,
+        fill=(255, 255, 255, 255),
+        anchor="mm",
+        direction="rtl",
+    )
+
+    # إدراج لقطة شاشة حقيقية من داخل التطبيق داخل إطار جوال أنيق
+    shot_path = get_random_screenshot()
+    if shot_path:
+        shot = Image.open(shot_path).convert("RGBA")
+        max_w, max_h = 460, 680
+        shot.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
+
+        px = (W - shot.width) // 2
+        py = 225
+
+        # إطار ذهبي حول لقطة التطبيق
+        draw.rounded_rectangle(
+            (px - 12, py - 12, px + shot.width + 12, py + shot.height + 12),
+            radius=28,
+            fill=(0, 0, 0, 255),
+            outline=(218, 179, 86, 255),
+            width=4,
+        )
+        img.paste(shot, (px, py), shot)
+    else:
+        font_warn = get_font(40)
         draw.text(
-            (W // 2, y),
-            ln,
-            font=font_head,
-            fill=(255, 255, 255, 255),
+            (W // 2, H // 2),
+            "أضف صور التطبيق في مجلد screenshots",
+            font=font_warn,
+            fill=(235, 235, 235, 255),
             anchor="mm",
             direction="rtl",
         )
-        y += 95
 
-    font_body = get_font(44)
-    body_lines = textwrap.wrap(body, width=30)
-    y += 40
-    for ln in body_lines:
+    # النص السفلي ودعوة التواصل
+    font_body = get_font(34)
+    wrapped = textwrap.wrap(body, width=42)
+    y = 945
+    for ln in wrapped[:2]:
         draw.text(
             (W // 2, y),
             ln,
@@ -153,11 +140,11 @@ def make_image(headline, body, out_path="generated_post.png"):
             anchor="mm",
             direction="rtl",
         )
-        y += 68
+        y += 46
 
-    font_cta = get_font(38)
+    font_cta = get_font(32)
     draw.text(
-        (W // 2, H - 125),
+        (W // 2, 1020),
         "اطلب نسختك الآن عبر واتساب",
         font=font_cta,
         fill=(218, 179, 86, 255),
