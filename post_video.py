@@ -40,19 +40,20 @@ def get_font(size):
 def generate_script():
     client = genai.Client(api_key=GEMINI_API_KEY)
     prompt = """
-اكتب سيناريو قصير جداً (3 جمل فقط، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" لإدارة ديون المحلات بدون إنترنت.
+اكتب سيناريو قصير جداً (3 جمل فقط، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" المخصص حصرياً لـ:
+نقاط شحن الجوالات، البقالات والمحلات التجارية، وبسطات الدخان.
 أعطني الرد بهذا الشكل فقط:
-LINE1: جملة خطافة عن مشكلة نسيان الديون أو ضياع الدفتر الورقي
-LINE2: الحل مع تطبيق ديوني (بدون نت، كشف حساب PDF، تذكير واتساب)
+LINE1: جملة خطافة تخاطب صاحب نقطة شحن أو محل أو بسطة دخان عن ضياع الديون اليومية الصغيرة في الدفتر الورقي
+LINE2: الحل مع تطبيق ديوني (بدون إنترنت، كشف حساب PDF، تذكير واتساب بضغطة زر)
 LINE3: دعوة سريعة للتواصل على واتساب لتفعيل النسخة
-CAPTION: وصف قصير للمنشور مع رابط https://wa.me/972598772126 و4 هاشتاجات.
+CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان مع رابط https://wa.me/972598772126 و4 هاشتاجات.
 """
     txt = client.models.generate_content(
         model="gemini-3.5-flash-lite", contents=prompt
     ).text.strip()
     lines = [
-        "لسا بتسجل ديون محلك على دفتر ورق؟",
-        "مع تطبيق ديوني كل حساباتك محفوظة بدون إنترنت وبضغطة زر!",
+        "صاحب نقطة شحن أو بسطة دخان؟ الديون الصغيرة بتضيع على الدفتر!",
+        "مع تطبيق ديوني كل حسابات زبائنك محفوظة بدون نت وبضغطة زر!",
         "تواصل معنا على واتساب الآن لتفعيل نسختك!",
     ]
     caption = txt
@@ -99,15 +100,14 @@ def make_text_overlay(text, idx):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # طبقة شفافة داكنة خلف النص لضمان الوضوح
+    # شريط داكن شفاف خلف العنوان العلوي لضمان وضوحه فوق أي فيديو
     draw.rounded_rectangle(
-        (60, H // 2 - 220, W - 60, H // 2 + 220),
-        radius=40,
-        fill=(0, 0, 0, 165),
+        (W // 2 - 210, 115, W // 2 + 210, 205),
+        radius=30,
+        fill=(0, 0, 0, 175),
         outline=(218, 179, 86, 230),
-        width=4,
+        width=3,
     )
-
     font_top = get_font(44)
     draw.text(
         (W // 2, 160),
@@ -116,6 +116,15 @@ def make_text_overlay(text, idx):
         fill=(218, 179, 86, 255),
         anchor="mm",
         direction="rtl",
+    )
+
+    # الصندوق الأوسط للنص الرئيسي
+    draw.rounded_rectangle(
+        (60, H // 2 - 220, W - 60, H // 2 + 220),
+        radius=40,
+        fill=(0, 0, 0, 175),
+        outline=(218, 179, 86, 230),
+        width=4,
     )
 
     font_main = get_font(58)
@@ -143,10 +152,11 @@ async def make_voice(text, out_audio):
 
 
 def build_video(lines, out_video="generated_reel.mp4"):
+    # لقطات مخصصة: جوال/شحن، محاسبة وكاشير، بقالة/متجر
     queries = [
-        "shop owner notebook",
-        "smartphone store business",
-        "grocery store cashier",
+        "smartphone charging cable",
+        "cashier counting money",
+        "grocery store counter",
     ]
     clips = []
     for i, line in enumerate(lines):
