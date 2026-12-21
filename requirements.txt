@@ -1,2 +1,7 @@
 requests
 google-genai
+Pillow
+arabic-reshaper
+python-bidi
+edge-tts
+moviepy==1.0.3
