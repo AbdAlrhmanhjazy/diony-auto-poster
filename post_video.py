@@ -1,28 +1,30 @@
 import asyncio
 import os
+import random
 import textwrap
 import requests
 import edge_tts
-import arabic_reshaper
-from bidi.algorithm import get_display
 from PIL import Image, ImageDraw, ImageFont
-from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
+from moviepy.editor import (
+    VideoFileClip,
+    ImageClip,
+    AudioFileClip,
+    CompositeVideoClip,
+    concatenate_videoclips,
+)
 from google import genai
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 FB_PAGE_ID = os.environ["FB_PAGE_ID"]
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
+PIXABAY_API_KEY = os.environ["PIXABAY_API_KEY"]
 GRAPH_VERSION = "v21.0"
-
-
-def shape_ar(text):
-    return get_display(arabic_reshaper.reshape(text))
 
 
 def get_font(size):
     for p in [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
     ]:
         if os.path.exists(p):
@@ -40,8 +42,14 @@ LINE2: الحل مع تطبيق ديوني (بدون نت، كشف حساب PDF�
 LINE3: دعوة سريعة للتواصل على واتساب لتفعيل النسخة
 CAPTION: وصف قصير للمنشور مع رابط https://wa.me/972598772126 و4 هاشتاجات.
 """
-    txt = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt).text.strip()
-    lines = ["لسا بتسجل ديون محلك على دفتر ورق؟", "مع تطبيق ديوني كل حساباتك محفوظة بدون إنترنت وبضغطة زر!", "تواصل معنا على واتساب الآن لتفعيل نسختك!"]
+    txt = client.models.generate_content(
+        model="gemini-3.5-flash-lite", contents=prompt
+    ).text.strip()
+    lines = [
+        "لسا بتسجل ديون محلك على دفتر ورق؟",
+        "مع تطبيق ديوني كل حساباتك محفوظة بدون إنترنت وبضغطة زر!",
+        "تواصل معنا على واتساب الآن لتفعيل نسختك!",
+    ]
     caption = txt
     for ln in txt.splitlines():
         if ln.startswith("LINE1:"):
@@ -51,29 +59,74 @@ CAPTION: وصف قصير للمنشور مع رابط https://wa.me/972598772126
         elif ln.startswith("LINE3:"):
             lines[2] = ln.replace("LINE3:", "").strip()
         elif ln.startswith("CAPTION:"):
-            caption = txt[txt.find("CAPTION:") + len("CAPTION:"):].strip()
+            caption = txt[txt.find("CAPTION:") + len("CAPTION:") :].strip()
             break
     return lines, caption
 
 
-def make_slide(text, idx):
+def download_pixabay_video(query, out_path):
+    url = "https://pixabay.com/api/videos/"
+    params = {
+        "key": PIXABAY_API_KEY,
+        "q": query,
+        "video_type": "film",
+        "per_page": 5,
+    }
+    r = requests.get(url, params=params, timeout=30)
+    r.raise_for_status()
+    hits = r.json().get("hits", [])
+    if not hits:
+        raise ValueError(f"No Pixabay video found for query: {query}")
+    video = random.choice(hits)
+    videos = video.get("videos", {})
+    video_info = videos.get("large") or videos.get("medium") or videos.get("small")
+    video_url = video_info["url"]
+    with requests.get(video_url, stream=True, timeout=60) as vr:
+        vr.raise_for_status()
+        with open(out_path, "wb") as f:
+            for chunk in vr.iter_content(chunk_size=8192):
+                f.write(chunk)
+    return out_path
+
+
+def make_text_overlay(text, idx):
     W, H = 1080, 1920
-    colors = [(14, 77, 56), (18, 56, 82), (24, 62, 48)]
-    img = Image.new("RGB", (W, H), colors[idx % len(colors)])
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    draw.rounded_rectangle((70, 120, W - 70, H - 120), radius=60, outline=(218, 179, 86), width=6)
 
-    font_top = get_font(48)
-    draw.text((W // 2, 240), shape_ar("تطبيق ديوني"), font=font_top, fill=(218, 179, 86), anchor="mm")
+    draw.rounded_rectangle(
+        (60, H // 2 - 220, W - 60, H // 2 + 220),
+        radius=40,
+        fill=(0, 0, 0, 165),
+        outline=(218, 179, 86, 230),
+        width=4,
+    )
 
-    font_main = get_font(66)
-    wrapped = textwrap.wrap(text, width=18)
-    y = H // 2 - (len(wrapped) * 45)
+    font_top = get_font(44)
+    draw.text(
+        (W // 2, 160),
+        "تطبيق ديوني",
+        font=font_top,
+        fill=(218, 179, 86, 255),
+        anchor="mm",
+        direction="rtl",
+    )
+
+    font_main = get_font(58)
+    wrapped = textwrap.wrap(text, width=22)
+    y = H // 2 - ((len(wrapped) - 1) * 48)
     for w in wrapped:
-        draw.text((W // 2, y), shape_ar(w), font=font_main, fill=(255, 255, 255), anchor="mm")
-        y += 105
+        draw.text(
+            (W // 2, y),
+            w,
+            font=font_main,
+            fill=(255, 255, 255, 255),
+            anchor="mm",
+            direction="rtl",
+        )
+        y += 96
 
-    path = f"slide_{idx}.png"
+    path = f"overlay_{idx}.png"
     img.save(path, "PNG")
     return path
 
@@ -84,14 +137,41 @@ async def make_voice(text, out_audio):
 
 
 def build_video(lines, out_video="generated_reel.mp4"):
+    queries = [
+        "shop owner notebook",
+        "smartphone store business",
+        "grocery store cashier",
+    ]
     clips = []
     for i, line in enumerate(lines):
-        slide = make_slide(line, i)
         audio_path = f"voice_{i}.mp3"
         asyncio.run(make_voice(line, audio_path))
         audio_clip = AudioFileClip(audio_path)
-        img_clip = ImageClip(slide).set_duration(audio_clip.duration + 0.4).set_audio(audio_clip)
-        clips.append(img_clip)
+        duration = audio_clip.duration + 0.4
+
+        raw_video = f"bg_{i}.mp4"
+        download_pixabay_video(queries[i % len(queries)], raw_video)
+        bg_clip = VideoFileClip(raw_video).without_audio()
+
+        if bg_clip.duration < duration:
+            bg_clip = bg_clip.loop(duration=duration)
+        else:
+            bg_clip = bg_clip.subclip(0, duration)
+
+        bg_clip = bg_clip.resize(height=1920)
+        if bg_clip.w > 1080:
+            x_center = bg_clip.w / 2
+            bg_clip = bg_clip.crop(x1=x_center - 540, x2=x_center + 540)
+        else:
+            bg_clip = bg_clip.resize(width=1080)
+
+        overlay_path = make_text_overlay(line, i)
+        overlay_clip = ImageClip(overlay_path).set_duration(duration)
+
+        composed = CompositeVideoClip([bg_clip, overlay_clip], size=(1080, 1920))
+        composed = composed.set_audio(audio_clip)
+        clips.append(composed)
+
     final = concatenate_videoclips(clips, method="compose")
     final.write_videofile(out_video, fps=24, codec="libx264", audio_codec="aac")
     return out_video
@@ -100,7 +180,12 @@ def build_video(lines, out_video="generated_reel.mp4"):
 def post_video_facebook(caption, video_path):
     url = f"https://graph-video.facebook.com/{GRAPH_VERSION}/{FB_PAGE_ID}/videos"
     with open(video_path, "rb") as v:
-        r = requests.post(url, data={"description": caption, "access_token": FB_ACCESS_TOKEN}, files={"source": v}, timeout=180)
+        r = requests.post(
+            url,
+            data={"description": caption, "access_token": FB_ACCESS_TOKEN},
+            files={"source": v},
+            timeout=180,
+        )
     print("Facebook Video Status:", r.status_code, r.text)
     r.raise_for_status()
 
