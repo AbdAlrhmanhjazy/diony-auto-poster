@@ -2,8 +2,8 @@ name: Diony Auto Post Images
 
 on:
   schedule:
-    # يومياً الساعة 15:00 بتوقيت UTC (5:00 مساءً بتوقيت فلسطين)
-    - cron: '0 15 * * *'
+    # كل يوم سبت وأربعاء الساعة 16:00 بتوقيت UTC (6:00 مساءً بتوقيت فلسطين) - يمكنك تعديل الأيام كما تريد
+    - cron: '0 16 * * 3,6'
   workflow_dispatch: # لتشغيله يدوياً وقت ما بدك للتجربة
 
 jobs:
@@ -18,10 +18,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Arabic fonts and ffmpeg
+      - name: Install Arabic fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-dejavu fonts-noto-core ffmpeg
+          sudo apt-get install -y fonts-dejavu fonts-noto-core
 
       - name: Install dependencies
         run: pip install -r requirements.txt
@@ -32,4 +32,5 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: python post_image.py
