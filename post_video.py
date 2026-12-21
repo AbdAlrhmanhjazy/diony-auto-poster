@@ -5,6 +5,11 @@ import textwrap
 import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
+
+# إصلاح توافق مكتبة Pillow الحديثة مع MoviePy
+if not hasattr(Image, "ANTIALIAS"):
+    Image.ANTIALIAS = Image.Resampling.LANCZOS
+
 from moviepy.editor import (
     VideoFileClip,
     ImageClip,
@@ -94,6 +99,7 @@ def make_text_overlay(text, idx):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
+    # طبقة شفافة داكنة خلف النص لضمان الوضوح
     draw.rounded_rectangle(
         (60, H // 2 - 220, W - 60, H // 2 + 220),
         radius=40,
