@@ -40,7 +40,7 @@ LINE2: الحل مع تطبيق ديوني (بدون نت، كشف حساب PDF�
 LINE3: دعوة سريعة للتواصل على واتساب لتفعيل النسخة
 CAPTION: وصف قصير للمنشور مع رابط https://wa.me/972598772126 و4 هاشتاجات.
 """
-    txt = client.models.generate_content(model="gemini-2.5-flash", contents=prompt).text.strip()
+    txt = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt).text.strip()
     lines = ["لسا بتسجل ديون محلك على دفتر ورق؟", "مع تطبيق ديوني كل حساباتك محفوظة بدون إنترنت وبضغطة زر!", "تواصل معنا على واتساب الآن لتفعيل نسختك!"]
     caption = txt
     for ln in txt.splitlines():
