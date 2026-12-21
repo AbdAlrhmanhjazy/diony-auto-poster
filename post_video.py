@@ -40,12 +40,13 @@ def get_font(size):
 def generate_script():
     client = genai.Client(api_key=GEMINI_API_KEY)
     prompt = """
-اكتب سيناريو قصير جداً (3 جمل فقط، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" المخصص حصرياً لـ:
+اكتب سيناريو قصير جداً وحماسي باللهجة العربية القريبة للناس (3 جمل مترابطة وسلسة في النطق، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" المخصص حصرياً لـ:
 نقاط شحن الجوالات، البقالات والمحلات التجارية، وبسطات الدخان.
+لا تضع نقاطاً كثيرة أو فواصل طويلة تقطع الكلام.
 أعطني الرد بهذا الشكل فقط:
-LINE1: جملة خطافة تخاطب صاحب نقطة شحن أو محل أو بسطة دخان عن ضياع الديون اليومية الصغيرة في الدفتر الورقي
-LINE2: الحل مع تطبيق ديوني (بدون إنترنت، كشف حساب PDF، تذكير واتساب بضغطة زر)
-LINE3: دعوة سريعة للتواصل على واتساب لتفعيل النسخة
+LINE1: جملة خطافة سريعة تخاطب صاحب نقطة شحن أو محل أو بسطة دخان عن ضياع الديون اليومية في الدفتر الورقي
+LINE2: الحل مع تطبيق ديوني (كل حساباتك بدون نت مع كشف حساب PDF وتذكير واتساب بضغطة زر)
+LINE3: دعوة سريعة للتواصل على واتساب لتفعيل نسختك الآن
 CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان مع رابط https://wa.me/972598772126 و4 هاشتاجات.
 """
     txt = client.models.generate_content(
@@ -147,67 +148,18 @@ def make_text_overlay(text, idx):
 
 
 async def make_voice(text, out_audio):
-    communicate = edge_tts.Communicate(text, voice="ar-JO-TaimNeural")
+    # تسريع طفيف (+12%) ليكون الإيقاع طبيعي وسلس بدون تقطيع أو ملل
+    communicate = edge_tts.Communicate(
+        text, voice="ar-JO-TaimNeural", rate="+12%"
+    )
     await communicate.save(out_audio)
 
 
 def build_video(lines, out_video="generated_reel.mp4"):
-    # لقطات مخصصة: جوال/شحن، محاسبة وكاشير، بقالة/متجر
     queries = [
         "smartphone charging cable",
         "cashier counting money",
         "grocery store counter",
     ]
     clips = []
-    for i, line in enumerate(lines):
-        audio_path = f"voice_{i}.mp3"
-        asyncio.run(make_voice(line, audio_path))
-        audio_clip = AudioFileClip(audio_path)
-        duration = audio_clip.duration + 0.4
-
-        raw_video = f"bg_{i}.mp4"
-        download_pixabay_video(queries[i % len(queries)], raw_video)
-        bg_clip = VideoFileClip(raw_video).without_audio()
-
-        if bg_clip.duration < duration:
-            bg_clip = bg_clip.loop(duration=duration)
-        else:
-            bg_clip = bg_clip.subclip(0, duration)
-
-        bg_clip = bg_clip.resize(height=1920)
-        if bg_clip.w > 1080:
-            x_center = bg_clip.w / 2
-            bg_clip = bg_clip.crop(x1=x_center - 540, x2=x_center + 540)
-        else:
-            bg_clip = bg_clip.resize(width=1080)
-
-        overlay_path = make_text_overlay(line, i)
-        overlay_clip = ImageClip(overlay_path).set_duration(duration)
-
-        composed = CompositeVideoClip([bg_clip, overlay_clip], size=(1080, 1920))
-        composed = composed.set_audio(audio_clip)
-        clips.append(composed)
-
-    final = concatenate_videoclips(clips, method="compose")
-    final.write_videofile(out_video, fps=24, codec="libx264", audio_codec="aac")
-    return out_video
-
-
-def post_video_facebook(caption, video_path):
-    url = f"https://graph-video.facebook.com/{GRAPH_VERSION}/{FB_PAGE_ID}/videos"
-    with open(video_path, "rb") as v:
-        r = requests.post(
-            url,
-            data={"description": caption, "access_token": FB_ACCESS_TOKEN},
-            files={"source": v},
-            timeout=180,
-        )
-    print("Facebook Video Status:", r.status_code, r.text)
-    r.raise_for_status()
-
-
-if __name__ == "__main__":
-    lines, caption = generate_script()
-    print("SCRIPT:", lines)
-    video_path = build_video(lines)
-    post_video_facebook(caption, video_path)
+    for i
