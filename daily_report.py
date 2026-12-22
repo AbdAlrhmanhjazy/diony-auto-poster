@@ -10,14 +10,26 @@ GRAPH_URL = "https://graph.facebook.com/v21.0"
 
 def fetch_posts(token):
   last_error = "لا توجد منشورات متاحة للعرض."
-  for endpoint in ("published_posts", "posts", "feed"):
+  # نجرب عدة مسارات مع حقول خفيفة ثم حقول التفاعل
+  queries = [
+      (
+          "published_posts",
+          "id,message,created_time,comments.summary(true),likes.summary(true)",
+      ),
+      ("published_posts", "id,message,created_time"),
+      (
+          "posts",
+          "id,message,created_time,comments.summary(true),likes.summary(true)",
+      ),
+      ("posts", "id,message,created_time"),
+      ("feed", "id,message,created_time"),
+  ]
+  for endpoint, fields in queries:
     url = f"{GRAPH_URL}/{FB_PAGE_ID}/{endpoint}"
     params = {
         "access_token": token,
         "limit": 10,
-        "fields": (
-            "id,message,created_time,comments.summary(true),likes.summary(true)"
-        ),
+        "fields": fields,
     }
     r = requests.get(url, params=params, timeout=30)
     if r.status_code == 200:
@@ -30,21 +42,14 @@ def fetch_posts(token):
 
 
 def main():
-  # فحص سريع لمن يملك التوكن المستخدم حالياً
-  me = requests.get(
-      f"{GRAPH_URL}/me",
-      params={"access_token": FB_ACCESS_TOKEN, "fields": "id,name"},
-      timeout=15,
-  ).json()
-
   posts, err = fetch_posts(FB_ACCESS_TOKEN)
 
   if not posts:
     msg = (
         "📊 التقرير اليومي لصفحة «تطبيق ديوني»\n\n"
-        f"👤 التوكن الحالي يخص: {me.get('name')} (ID: {me.get('id')})\n"
-        f"🎯 معرف الصفحة المطلوب: {FB_PAGE_ID}\n\n"
-        "⚠️ تعذّر جلب المنشورات حالياً.\n"
+        "⚠️ لا يسمح فيسبوك حالياً بقراءة المنشورات عبر هذا التطبيق (غالباً بسبب قيود "
+        "وضع التطوير أو الحاجة لمراجعة التطبيق App Review لصلاحية "
+        "pages_read_engagement).\n\n"
         f"التفاصيل: {err}"
     )
   else:
