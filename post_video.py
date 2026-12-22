@@ -88,8 +88,21 @@ def get_font(size):
     return ImageFont.load_default()
 
 
-def generate_script():
+def call_gemini_with_fallback(prompt):
     client = genai.Client(api_key=GEMINI_API_KEY)
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
+    for model_name in models_to_try:
+        try:
+            return client.models.generate_content(
+                model=model_name, contents=prompt
+            ).text.strip()
+        except Exception as e:
+            print(f"⚠️ فشل الموديل {model_name}: {e} — جاري تجربة الموديل البديل...")
+            time.sleep(2)
+    raise RuntimeError("تعذّر الاتصال بموديلات Gemini حالياً، حاول مرة أخرى لاحقاً.")
+
+
+def generate_script():
     angle = random.choice(SCRIPT_ANGLES)
     prompt = f"""
 اكتب سيناريو قصير جداً وحماسي (3 جمل مترابطة، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" المخصص حصرياً لـ:
@@ -117,9 +130,7 @@ LINE3: دعوة سريعة: حمّل التطبيق مجاناً 10 أيام م�
 VOICE3: نفس الجملة مُشكَّلة بالكامل بالحركات للنطق الصحيح
 CAPTION: وصف قصير وجذاب حسب القواعد أعلاه
 """
-    txt = client.models.generate_content(
-        model="gemini-3.5-flash-lite", contents=prompt
-    ).text.strip()
+    txt = call_gemini_with_fallback(prompt)
 
     lines = [
         "هل تضيع ديونك الصغيرة في المحل؟",
@@ -150,7 +161,6 @@ CAPTION: وصف قصير وجذاب حسب القواعد أعلاه
             caption = txt[txt.find("CAPTION:") + len("CAPTION:") :].strip()
             break
 
-    # نترك وصف الفيديو بدون روابط لزيادة الوصول على فيسبوك، ونضيف الروابط في أول تعليق تلقائياً
     return lines, voice_lines, caption
 
 
@@ -160,14 +170,13 @@ def download_pixabay_video(query, out_path, used_ids):
         "key": PIXABAY_API_KEY,
         "q": query,
         "video_type": "film",
-        "category": "business",  # فلترة رسمية لفيديوهات الأعمال والمحلات فقط
+        "category": "business",
         "per_page": 30,
     }
     r = requests.get(url, params=params, timeout=30)
     r.raise_for_status()
     all_hits = r.json().get("hits", [])
 
-    # تصفية صارمة: استبعاد المستخدم مسبقاً + استبعاد أي فيديو فيه كلمات محظورة
     hits = []
     for h in all_hits:
         if h.get("id") in used_ids:
@@ -179,7 +188,6 @@ def download_pixabay_video(query, out_path, used_ids):
         hits.append(h)
 
     if not hits:
-        # محاولة احتياطية بكلمة مضمونة من داخل مكتب/محل
         fallback_params = {
             "key": PIXABAY_API_KEY,
             "q": "counting money",
@@ -351,14 +359,12 @@ def build_video(lines, voice_lines, out_video="generated_reel.mp4"):
     used_ids = set()
     print(f"Using natural voice: {MAIN_VOICE} | queries: {chosen_queries}")
 
-    # 1. توليد الصوت كاملاً دفعة واحدة من النص المُشكَّل بالحركات
     full_script = "، ".join(v.strip() for v in voice_lines)
     full_audio_path = "full_voice.mp3"
     asyncio.run(make_voice(full_script, full_audio_path, MAIN_VOICE))
     full_audio = AudioFileClip(full_audio_path)
     total_duration = full_audio.duration
 
-    # 2. توزيع مدة الصوت المتصل على المشاهد بالتناسب مع طول كل جملة
     lengths = [max(len(ln), 1) for ln in lines]
     total_len = sum(lengths)
     durations = [total_duration * (l / total_len) for l in lengths]
@@ -397,7 +403,6 @@ def build_video(lines, voice_lines, out_video="generated_reel.mp4"):
         composed = CompositeVideoClip([bg_clip, overlay_clip], size=(1080, 1920))
         clips.append(composed)
 
-    # 3. دمج المشاهد أولاً ثم تركيب الصوت المتصل فوقها بالكامل
     final = concatenate_videoclips(clips, method="compose").set_audio(full_audio)
     final.write_videofile(out_video, fps=24, codec="libx264", audio_codec="aac")
     return out_video
