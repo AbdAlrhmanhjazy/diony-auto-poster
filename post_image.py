@@ -3,7 +3,7 @@ import os
 import random
 import re
 import traceback
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 import requests
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
@@ -13,26 +13,27 @@ TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
-GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}"
 
 TEMPLATES = [
+    {"name": "احسبها معي", "bg": (30, 41, 59), "accent": (251, 146, 60), "tag": "سلسلة احسبها معي"},
     {"name": "بقالات ومحلات", "bg": (15, 23, 42), "accent": (34, 197, 94), "tag": "للبقالات والمحلات"},
     {"name": "نقط شحن الجوالات", "bg": (23, 37, 84), "accent": (56, 189, 248), "tag": "لنقط شحن الجوالات"},
     {"name": "بسط الدخان", "bg": (24, 24, 27), "accent": (245, 158, 11), "tag": "لبسط الدخان"},
-    {"name": "نصيحة التاجر", "bg": (6, 78, 59), "accent": (110, 231, 183), "tag": "نصيحة التاجر اليومية"},
-    {"name": "قبل وبعد", "bg": (49, 46, 129), "accent": (192, 132, 252), "tag": "قبل وبعد تطبيق ديوني"},
+    {"name": "مجتمع ديوني", "bg": (6, 78, 59), "accent": (110, 231, 183), "tag": "مجتمع أصحاب المحلات"},
 ]
 
 TOPICS = [
+    "سلسلة احسبها معي: صاحب نقطة شحن بيبيع بـ 500 في اليوم، كيف يكتشف وين راحوا 50 شيكل نقصوا من الدرج؟",
+    "دعوة للانضمام لمجموعة مستخدمي تطبيق ديوني على فيسبوك لمشاركة التجارب والأسئلة مع أصحاب المحلات",
+    "تذكير بالمنشور المثبت في أعلى الصفحة: فيه فيديو شرح سريع + رابط التحميل + طريقة التواصل مع الإدارة عند فرمتة الجوال",
     "ميزة كشف الحساب PDF وإرساله للزبون على واتساب بضغطة زر",
     "سؤال تفاعلي: أكبر مبلغ دين ضاع عليك بسبب دفتر ضاع أو جوال خرب؟",
     "كيف يحمي رمز PIN حسابات محلك، ولو اتفرمت الجوال تتواصل مع الإدارة لاسترجاع بياناتك",
-    "مقارنة سريعة بين فوضى الدفتر الورقي وترتيب تطبيق ديوني أوفلاين بدون إنترنت",
-    "الخصوصية والأمان: بيانات الزباين محفوظة على جوالك فقط وخفيف على الجوالات الضعيفة",
 ]
 
 HASHTAGS_POOL = [
-    "#تطبيق_ديوني #ديون #محلات #بقالة #تجارة",
+    "#تطبيق_ديوني #احسبها_معي #ديون #محلات #بقالة",
     "#تطبيق_ديوني #نقطة_شحن #حسابات #أوفلاين #أندرويد",
     "#تطبيق_ديوني #بسطة_دخان #إدارة_محلات #دفتر_ديون",
 ]
@@ -59,13 +60,15 @@ def generate_post_content(tpl):
 الفئة/القالب: {tpl['name']}
 الموضوع: {topic}
 
-معلومة مهمة: عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته (ولا تتكلم عن نسخ سحابي تلقائي).
-أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
+معلومة مهمة:
+- عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته (ولا تتكلم عن نسخ سحابي تلقائي).
+- اذكر في نهاية البوست أو التعليق الأول أن رابط التحميل وفيديو الشرح موجود في المنشور المثبت في أعلى الصفحة، ويمكن الانضمام لمجموعة المستخدمين.
+- أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
 
 أعطني الرد بصيغة JSON فقط بدون أي كلام إضافي:
 {{
   "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات",
-  "comment": "أول تعليق يوضح كيفية تحميل التطبيق أو التواصل مع الإدارة"
+  "comment": "أول تعليق يوجه الزبون للمنشور المثبت للتحميل وللتواصل مع الإدارة ومجموعة المستخدمين"
 }}
 """
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
@@ -81,12 +84,10 @@ def create_image(tpl, out_path="post_img.png"):
     img = Image.new("RGB", (w, h), tpl["bg"])
     draw = ImageDraw.Draw(img)
 
-    # إطار جانبي وشريط علوي بلون القالب
     draw.rectangle([0, 0, w, 24], fill=tpl["accent"])
     draw.rectangle([0, h - 24, w, h], fill=tpl["accent"])
     draw.rounded_rectangle([60, 70, w - 60, h - 70], radius=36, outline=tpl["accent"], width=4)
 
-    # دمج لقطة شاشة حقيقية من مجلد screenshots إذا كانت موجودة
     screenshots_dir = "screenshots"
     if os.path.isdir(screenshots_dir):
         files = [f for f in os.listdir(screenshots_dir) if f.lower().endswith((".png", ".jpg", ".jpeg"))]
