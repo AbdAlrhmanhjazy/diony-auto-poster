@@ -2,6 +2,7 @@ import glob
 import os
 import random
 import textwrap
+from datetime import datetime
 import requests
 from PIL import Image, ImageDraw, ImageFont
 from google import genai
@@ -10,6 +11,29 @@ GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 FB_PAGE_ID = os.environ["FB_PAGE_ID"]
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
 GRAPH_VERSION = "v21.0"
+
+DIRECT_DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
+
+TOPICS = [
+    "خطر نسيان ديون الزبائن في المحلات وكيف تحفظ حقك بدقة",
+    "ميزة كشف الحساب PDF بضغطة زر وأثرها في كسب ثقة الزبون",
+    "تذكير الزبائن بالواتساب بأسلوب لطيف ومحترم بدون إحراج",
+    "مقارنة بين دفتر الورق الذي يضيع وتطبيق ديوني بدون إنترنت",
+    "حماية حسابات المحل برقم سري PIN ونسخ احتياطي آمن",
+    "كيف تتابع ديون الموردين والتجار وتنظم دفعاتك اليومية",
+    "توفير الوقت عند تسديد الديون وإرسال إيصال فوري للزبون",
+    "أهمية العمل بدون إنترنت لأصحاب نقاط الشحن والمحلات وبسطات الدخان",
+]
+
+THEMES = [
+    # (خلفية, لون الإطار والعنوان العلوي, لون النص الثانوي)
+    ((11, 56, 42, 255), (218, 179, 86, 255), (235, 235, 235, 255)),   # زمردي وذهبي
+    ((15, 23, 42, 255), (56, 189, 248, 255), (226, 232, 240, 255)),   # كحلي وسماوي
+    ((30, 27, 75, 255), (167, 139, 250, 255), (245, 243, 255, 255)),  # بنفسجي تقني
+    ((69, 10, 32, 255), (251, 113, 133, 255), (255, 241, 242, 255)),  # عنابي فخم
+    ((17, 24, 39, 255), (245, 158, 11, 255), (243, 244, 246, 255)),   # أسود وذهبي
+    ((12, 45, 72, 255), (45, 212, 191, 255), (240, 253, 250, 255)),   # أزرق ملكي وفيروزي
+]
 
 
 def get_font(size):
@@ -25,13 +49,20 @@ def get_font(size):
 
 def generate_post():
     client = genai.Client(api_key=GEMINI_API_KEY)
-    prompt = """
+    chosen_topic = random.choice(TOPICS)
+    seed = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    prompt = f"""
 اكتب منشوراً ترويجياً قصيراً وجذاباً لتطبيق "ديوني" المخصص حصرياً لـ:
 نقاط شحن الجوالات، المحلات والبقالات، وبسطات الدخان.
+ركز في هذا المنشور تحديداً على هذا الموضوع:
+«{chosen_topic}»
+معرّف التنويع (لا تكرر أي صياغة سابقة): {seed}
+
 أعطني الرد بهذا الشكل فقط:
 HEADLINE: عنوان رئيسي قصير جداً (3 إلى 5 كلمات) للصورة
-BODY: جملة واحدة قصيرة تصف ميزة في التطبيق (بدون نت، كشف حساب PDF، تذكير واتساب)
-CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان مع رابط https://wa.me/972598772126 و4 هاشتاجات.
+BODY: جملة واحدة قصيرة تصف الميزة
+CAPTION: وصف قصير وجذاب للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان، مع ذكر أنه متاح بتجربة مجانية 10 أيام، ولا تكتب روابط لأنني سأضيفها تلقائياً، وأضف 4 هاشتاجات.
 """
     txt = client.models.generate_content(
         model="gemini-3.5-flash-lite", contents=prompt
@@ -50,6 +81,15 @@ CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن وال�
             caption = txt[txt.find("CAPTION:") + len("CAPTION:") :].strip()
             break
 
+    # إضافة رابط التنزيل المباشر وواتساب والتجربة المجانية تلقائياً لكل منشور
+    footer = (
+        f"\n\n🎁 جرّب التطبيق مجاناً لمدة 10 أيام!\n"
+        f"📥 رابط التنزيل المباشر (أندرويد):\n{DIRECT_DOWNLOAD_URL}\n"
+        f"💬 للتواصل والتفعيل عبر واتساب:\nhttps://wa.me/972598772126"
+    )
+    if DIRECT_DOWNLOAD_URL not in caption:
+        caption = caption + footer
+
     return headline, body, caption
 
 
@@ -64,15 +104,16 @@ def get_random_screenshot():
 
 def make_image(headline, body, out_path="generated_post.png"):
     W, H = 1080, 1080
-    # خلفية خضراء داكنة فخمة متناسقة مع هوية ديوني
-    img = Image.new("RGBA", (W, H), (11, 56, 42, 255))
+    bg_color, accent_color, body_color = random.choice(THEMES)
+
+    img = Image.new("RGBA", (W, H), bg_color)
     draw = ImageDraw.Draw(img)
 
-    # إطار ذهبي خارجي
+    # إطار خارجي بلون الثيم المختار
     draw.rounded_rectangle(
         (30, 30, W - 30, H - 30),
         radius=40,
-        outline=(218, 179, 86, 235),
+        outline=accent_color,
         width=5,
     )
 
@@ -82,7 +123,7 @@ def make_image(headline, body, out_path="generated_post.png"):
         (W // 2, 85),
         "تطبيق ديوني",
         font=font_top,
-        fill=(218, 179, 86, 255),
+        fill=accent_color,
         anchor="mm",
         direction="rtl",
     )
@@ -97,7 +138,7 @@ def make_image(headline, body, out_path="generated_post.png"):
         direction="rtl",
     )
 
-    # إدراج لقطة شاشة حقيقية من داخل التطبيق داخل إطار جوال أنيق
+    # إدراج لقطة شاشة عشوائية من داخل التطبيق داخل إطار جوال أنيق
     shot_path = get_random_screenshot()
     if shot_path:
         shot = Image.open(shot_path).convert("RGBA")
@@ -107,12 +148,12 @@ def make_image(headline, body, out_path="generated_post.png"):
         px = (W - shot.width) // 2
         py = 225
 
-        # إطار ذهبي حول لقطة التطبيق
+        # إطار حول لقطة التطبيق
         draw.rounded_rectangle(
             (px - 12, py - 12, px + shot.width + 12, py + shot.height + 12),
             radius=28,
             fill=(0, 0, 0, 255),
-            outline=(218, 179, 86, 255),
+            outline=accent_color,
             width=4,
         )
         img.paste(shot, (px, py), shot)
@@ -122,12 +163,12 @@ def make_image(headline, body, out_path="generated_post.png"):
             (W // 2, H // 2),
             "أضف صور التطبيق في مجلد screenshots",
             font=font_warn,
-            fill=(235, 235, 235, 255),
+            fill=body_color,
             anchor="mm",
             direction="rtl",
         )
 
-    # النص السفلي ودعوة التواصل
+    # النص السفلي ودعوة التحميل المجاني
     font_body = get_font(34)
     wrapped = textwrap.wrap(body, width=42)
     y = 945
@@ -136,7 +177,7 @@ def make_image(headline, body, out_path="generated_post.png"):
             (W // 2, y),
             ln,
             font=font_body,
-            fill=(235, 235, 235, 255),
+            fill=body_color,
             anchor="mm",
             direction="rtl",
         )
@@ -145,9 +186,9 @@ def make_image(headline, body, out_path="generated_post.png"):
     font_cta = get_font(32)
     draw.text(
         (W // 2, 1020),
-        "اطلب نسختك الآن عبر واتساب",
+        "حمّل التطبيق مجاناً لمدة 10 أيام • رابط التحميل في الوصف",
         font=font_cta,
-        fill=(218, 179, 86, 255),
+        fill=accent_color,
         anchor="mm",
         direction="rtl",
     )
