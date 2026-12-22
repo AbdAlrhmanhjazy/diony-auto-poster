@@ -1,77 +1,75 @@
 import os
+import random
 import requests
 
-PAGE_ID = os.environ["FB_PAGE_ID"]
-ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
+FB_PAGE_ID = os.environ["FB_PAGE_ID"].strip()
+FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"].strip()
 GRAPH_URL = "https://graph.facebook.com/v21.0"
 
-DOWNLOAD_LINK = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
+REPLIES_DOWNLOAD = [
+    "أهلاً بك! تواصل معنا على الرسائل بنبعتلك رابط تحميل تطبيق ديوني مباشرة مع شرح سريع للتثبيت.",
+    "حياك الله، اكتب لنا على الخاص وراح يوصلك رابط النسخة الأخيرة من التطبيق فوراً.",
+]
 
-# الكلمات المفتاحية التي تفعل الرد التلقائي
-KEYWORDS = ["ديوني", "تم", "رابط", "تحميل", "ارسل", "ابعت", "التطبيق", "هات", "بدي", "وين", "apk"]
+REPLIES_RECOVERY = [
+    "لا تقلق نهائياً، لو الجوال اتفرمت أو خرب بتتواصل مع الإدارة وبتسترجع كل بياناتك بسهولة.",
+    "حساباتك بأمان مع تطبيق ديوني، في حال فرمتة أو تلف الجوال تواصل مع الإدارة لاسترجاع كل بياناتك.",
+]
 
-REPLY_MESSAGE = (
-    "أهلاً بك يا غالي! 🌹 تفضل رابط التحميل المباشر لتطبيق «ديوني» (أندرويد - يعمل بدون نت):\n"
-    f"{DOWNLOAD_LINK}\n\n"
-    "لو واجهت أي سؤال بعد التثبيت، ابعتلنا على رسائل الصفحة وبنساعدك فوراً!"
-)
+REPLIES_OFFLINE = [
+    "نعم، التطبيق يعمل أوفلاين بدون إنترنت وخفيف جداً على الجوالات الضعيفة والمتوسطة.",
+    "صحيح، كل بيانات الزباين محفوظة على جوالك وتقدر تشتغل عليه بدون نت في أي وقت.",
+]
 
-def get_recent_posts(limit=5):
-    url = f"{GRAPH_URL}/{PAGE_ID}/posts"
-    params = {"access_token": ACCESS_TOKEN, "limit": limit, "fields": "id"}
-    r = requests.get(url, params=params, timeout=30)
-    r.raise_for_status()
-    return r.json().get("data", [])
+REPLIES_GENERAL = [
+    "أهلاً بك في صفحة تطبيق ديوني! لو عندك أي استفسار أو حاب تحصل على التطبيق راسلنا على الخاص.",
+    "شكراً لتعليقك! تواصل معنا على الرسائل لو بدك نسخة التطبيق أو تفاصيل أكثر.",
+]
 
-def get_comments(post_id):
-    url = f"{GRAPH_URL}/{post_id}/comments"
-    params = {
-        "access_token": ACCESS_TOKEN,
-        "fields": "id,message,from,comments{from}",
-        "limit": 50,
-    }
-    r = requests.get(url, params=params, timeout=30)
-    if r.status_code != 200:
-        return []
-    return r.json().get("data", [])
 
-def already_replied_by_page(comment):
-    replies = comment.get("comments", {}).get("data", [])
-    for rep in replies:
-        if rep.get("from", {}).get("id") == PAGE_ID:
-            return True
-    return False
+def pick_reply(comment_text):
+    t = comment_text.lower()
+    if any(k in t for k in ("رابط", "تحميل", "كيف احمل", "نسخة", "وين التطبيق")):
+        return random.choice(REPLIES_DOWNLOAD)
+    if any(k in t for k in ("فرمت", "خرب", "ضاع", "استرجاع", "نسخ")):
+        return random.choice(REPLIES_RECOVERY)
+    if any(k in t for k in ("نت", "انترنت", "أوفلاين", "اوفلاين", "سعر", "بكم")):
+        return random.choice(REPLIES_OFFLINE)
+    return random.choice(REPLIES_GENERAL)
 
-def reply_to_comment(comment_id):
-    url = f"{GRAPH_URL}/{comment_id}/comments"
-    data = {"message": REPLY_MESSAGE, "access_token": ACCESS_TOKEN}
-    r = requests.post(url, data=data, timeout=30)
-    return r.status_code == 200
 
 def main():
-    posts = get_recent_posts(limit=5)
-    replied_count = 0
+    r = requests.get(
+        f"{GRAPH_URL}/{FB_PAGE_ID}/published_posts",
+        params={"access_token": FB_ACCESS_TOKEN, "limit": 5, "fields": "id"},
+        timeout=30,
+    )
+    if r.status_code != 200:
+        print("تعذّر جلب المنشورات:", r.text)
+        return
 
-    for post in posts:
-        post_id = post["id"]
-        comments = get_comments(post_id)
-
-        for c in comments:
-            # تجاهل تعليقات الصفحة نفسها
-            if c.get("from", {}).get("id") == PAGE_ID:
+    for post in r.json().get("data", []):
+        pid = post["id"]
+        cr = requests.get(
+            f"{GRAPH_URL}/{pid}/comments",
+            params={"access_token": FB_ACCESS_TOKEN, "fields": "id,message,from,comments"},
+            timeout=20,
+        )
+        if cr.status_code != 200:
+            continue
+        for c in cr.json().get("data", []):
+            # تخطي تعليقات الصفحة نفسها أو التعليقات التي تم الرد عليها مسبقاً
+            if c.get("from", {}).get("id") == FB_PAGE_ID:
                 continue
-
-            # تجاهل التعليقات التي ردّت عليها الصفحة مسبقاً
-            if already_replied_by_page(c):
+            if c.get("comments", {}).get("data"):
                 continue
+            reply_text = pick_reply(c.get("message", ""))
+            requests.post(
+                f"{GRAPH_URL}/{c['id']}/comments",
+                data={"access_token": FB_ACCESS_TOKEN, "message": reply_text},
+                timeout=20,
+            )
 
-            text = (c.get("message") or "").strip().lower()
-            if any(k in text for k in KEYWORDS):
-                if reply_to_comment(c["id"]):
-                    print(f"✅ تم الرد على تعليق: {text}")
-                    replied_count += 1
-
-    print(f"اكتمل الفحص. عدد الردود الجديدة: {replied_count}")
 
 if __name__ == "__main__":
     main()
