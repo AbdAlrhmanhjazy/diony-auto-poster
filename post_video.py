@@ -61,6 +61,10 @@ VOICES = [
     "ar-SA-HamedNeural",
     "ar-EG-ShakirNeural",
     "ar-JO-TaimNeural",
+    "ar-AE-HamdanNeural",
+    "ar-KW-FahedNeural",
+    "ar-SA-ZariyahNeural",
+    "ar-EG-SalmaNeural",
 ]
 
 HASHTAGS_POOL = [
@@ -144,9 +148,21 @@ def generate_script():
 
 
 async def make_voiceover(text, output_path="voice.mp3"):
-    voice = random.choice(VOICES)
-    communicate = edge_tts.Communicate(text, voice, rate="+5%")
-    await communicate.save(output_path)
+    voices = VOICES.copy()
+    random.shuffle(voices)
+    last_err = None
+
+    for voice in voices:
+        try:
+            communicate = edge_tts.Communicate(text, voice, rate="+5%")
+            await communicate.save(output_path)
+            if os.path.exists(output_path) and os.path.getsize(output_path) > 1000:
+                return
+        except Exception as e:
+            last_err = f"{voice} -> {e}"
+            await asyncio.sleep(2)
+
+    raise RuntimeError(f"فشل توليد الصوت بكل الأصوات المتاحة. آخر خطأ: {last_err}")
 
 
 def download_stock_clips(count=3):
