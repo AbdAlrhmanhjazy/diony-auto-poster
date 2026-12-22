@@ -6,42 +6,19 @@ FB_PAGE_ID = os.environ["FB_PAGE_ID"].strip()
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"].strip()
 GRAPH_URL = "https://graph.facebook.com/v21.0"
 
-REPLIES_DOWNLOAD = [
-    "أهلاً بك! تواصل معنا على الرسائل بنبعتلك رابط تحميل تطبيق ديوني مباشرة مع شرح سريع للتثبيت.",
-    "حياك الله، اكتب لنا على الخاص وراح يوصلك رابط النسخة الأخيرة من التطبيق فوراً.",
+DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
+WHATSAPP_URL = "https://wa.me/972598772126"
+
+REPLIES = [
+    f"أهلاً بك! تفضل رابط تحميل تطبيق ديوني مباشرة:\n{DOWNLOAD_URL}\n\nوللتواصل مع الإدارة على واتساب:\n{WHATSAPP_URL}",
+    f"حياك الله، تقدر تحمّل تطبيق ديوني من الرابط التالي:\n{DOWNLOAD_URL}\n\nولأي استفسار أو مساعدة تواصل معنا واتساب:\n{WHATSAPP_URL}",
 ]
-
-REPLIES_RECOVERY = [
-    "لا تقلق نهائياً، لو الجوال اتفرمت أو خرب بتتواصل مع الإدارة وبتسترجع كل بياناتك بسهولة.",
-    "حساباتك بأمان مع تطبيق ديوني، في حال فرمتة أو تلف الجوال تواصل مع الإدارة لاسترجاع كل بياناتك.",
-]
-
-REPLIES_OFFLINE = [
-    "نعم، التطبيق يعمل أوفلاين بدون إنترنت وخفيف جداً على الجوالات الضعيفة والمتوسطة.",
-    "صحيح، كل بيانات الزباين محفوظة على جوالك وتقدر تشتغل عليه بدون نت في أي وقت.",
-]
-
-REPLIES_GENERAL = [
-    "أهلاً بك في صفحة تطبيق ديوني! لو عندك أي استفسار أو حاب تحصل على التطبيق راسلنا على الخاص.",
-    "شكراً لتعليقك! تواصل معنا على الرسائل لو بدك نسخة التطبيق أو تفاصيل أكثر.",
-]
-
-
-def pick_reply(comment_text):
-    t = comment_text.lower()
-    if any(k in t for k in ("رابط", "تحميل", "كيف احمل", "نسخة", "وين التطبيق")):
-        return random.choice(REPLIES_DOWNLOAD)
-    if any(k in t for k in ("فرمت", "خرب", "ضاع", "استرجاع", "نسخ")):
-        return random.choice(REPLIES_RECOVERY)
-    if any(k in t for k in ("نت", "انترنت", "أوفلاين", "اوفلاين", "سعر", "بكم")):
-        return random.choice(REPLIES_OFFLINE)
-    return random.choice(REPLIES_GENERAL)
 
 
 def main():
     r = requests.get(
         f"{GRAPH_URL}/{FB_PAGE_ID}/published_posts",
-        params={"access_token": FB_ACCESS_TOKEN, "limit": 5, "fields": "id"},
+        params={"access_token": FB_ACCESS_TOKEN, "limit": 10, "fields": "id"},
         timeout=30,
     )
     if r.status_code != 200:
@@ -63,7 +40,8 @@ def main():
                 continue
             if c.get("comments", {}).get("data"):
                 continue
-            reply_text = pick_reply(c.get("message", ""))
+
+            reply_text = random.choice(REPLIES)
             requests.post(
                 f"{GRAPH_URL}/{c['id']}/comments",
                 data={"access_token": FB_ACCESS_TOKEN, "message": reply_text},
