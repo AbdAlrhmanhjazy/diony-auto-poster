@@ -1,7 +1,7 @@
 import os
 import requests
 
-FB_PAGE_ID = os.environ["FB_PAGE_ID"]
+FB_PAGE_ID = os.environ["FB_PAGE_ID"].strip()
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"].strip()
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
 TG_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"].strip()
@@ -58,7 +58,7 @@ def main():
         data={"chat_id": TG_CHAT_ID, "text": msg},
         timeout=20,
     )
-    print("✅ تم إرسال التقرير إلى تيليجرام بنجاح!")
+    print("تم إرسال التقرير إلى تيليجرام بنجاح!")
 
 
 if __name__ == "__main__":
