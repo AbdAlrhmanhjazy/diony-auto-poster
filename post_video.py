@@ -4,6 +4,11 @@ import os
 import random
 import re
 import traceback
+import PIL.Image
+
+if not hasattr(PIL.Image, "ANTIALIAS"):
+    PIL.Image.ANTIALIAS = PIL.Image.LANCZOS
+
 import edge_tts
 from moviepy.editor import (
     AudioFileClip,
@@ -22,6 +27,16 @@ TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
+
+DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
+WHATSAPP_URL = "https://wa.me/972598772126"
+
+FIRST_COMMENT_TEXT = (
+    "📥 رابط تحميل تطبيق ديوني مباشرة:\n"
+    f"{DOWNLOAD_URL}\n\n"
+    "💬 للتواصل مع الإدارة أو الاستفسار (واسترجاع البيانات عند فرمتة الجوال) على واتساب:\n"
+    f"{WHATSAPP_URL}"
+)
 
 SCRIPT_ANGLES = [
     "سلسلة احسبها معي: صاحب نقطة شحن جوالات بيبيع بـ 500 في اليوم، كيف يكتشف وين راحوا 50 شيكل نقصوا من الدرج باستخدام تطبيق ديوني",
@@ -116,14 +131,13 @@ def generate_script():
 تعليمات مهمة:
 - ابدأ بأول جملة كـ Hook صادم أو سؤال يجذب الانتباه خلال أول 3 ثواني.
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته (ولا تتكلم عن نسخ احتياطي سحابي تلقائي).
-- اختم بدعوة واضحة لتحميل التطبيق من المنشور المثبت في أعلى الصفحة أو الرابط في أول تعليق، والانضمام لمجموعة مستخدمي التطبيق لتبادل الخبرات.
+- اختم بدعوة واضحة لتحميل التطبيق والتواصل عبر الرابط الموجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
 
 أعطني الرد بصيغة JSON صحيح فقط بدون أي كلام قبله أو بعده:
 {{
   "voiceover": "نص التعليق الصوتي الجاهز للقراءة بصوت واضح ومباشر",
-  "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات",
-  "comment": "تعليق أول يوجه الزبون للمنشور المثبت للتحميل وللانضمام لمجموعة مستخدمي تطبيق ديوني"
+  "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات"
 }}
 """
     return call_gemini(prompt)
@@ -231,7 +245,7 @@ def build_video(bg_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
     return out_path
 
 
-def upload_to_facebook(video_path, caption, first_comment):
+def upload_to_facebook(video_path, caption):
     url = f"{GRAPH_URL}/{FB_PAGE_ID}/videos"
     with open(video_path, "rb") as vf:
         r = requests.post(
@@ -243,10 +257,10 @@ def upload_to_facebook(video_path, caption, first_comment):
     r.raise_for_status()
     video_id = r.json().get("id")
 
-    if video_id and first_comment:
+    if video_id:
         requests.post(
             f"{GRAPH_URL}/{video_id}/comments",
-            data={"access_token": FB_ACCESS_TOKEN, "message": first_comment},
+            data={"access_token": FB_ACCESS_TOKEN, "message": FIRST_COMMENT_TEXT},
             timeout=30,
         )
     return video_id
@@ -258,7 +272,7 @@ def main():
         asyncio.run(make_voiceover(script["voiceover"], "voice.mp3"))
         bg_paths = download_stock_clips(count=3)
         build_video(bg_paths, "voice.mp3", "final_video.mp4")
-        video_id = upload_to_facebook("final_video.mp4", script["caption"], script.get("comment", ""))
+        video_id = upload_to_facebook("final_video.mp4", script["caption"])
         send_telegram(
             f"✅ تم نشر فيديو جديد على صفحة «تطبيق ديوني»\n"
             f"🆔 ID: {video_id}\n"
