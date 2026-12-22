@@ -28,12 +28,8 @@ GRAPH_VERSION = "v21.0"
 
 DIRECT_DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
 
-# أصوات عربية متنوعة عشان ما يكون نفس المعلّق كل مرة
-ARABIC_VOICES = [
-    "ar-JO-TaimNeural",
-    "ar-EG-ShakirNeural",
-    "ar-SA-HamedNeural",
-]
+# صوت عربي طبيعي واحد ثابت (تقدر تغيّره إلى ar-EG-ShakirNeural إذا تفضل المصري)
+MAIN_VOICE = "ar-JO-TaimNeural"
 
 # ألوان خلفيات أنيقة تتغير في كل فيديو لمشهد التطبيق
 THEME_COLORS = [
@@ -43,21 +39,29 @@ THEME_COLORS = [
     (45, 28, 48, 255),   # بنفسجي داكن
 ]
 
-# قائمة واسعة من كلمات البحث لضمان فيديوهات مختلفة في كل مرة
+# كلمات بحث مركزة حصرياً على داخل المحلات والكاشير والجوالات والحسابات
 VIDEO_QUERIES = [
-    "smartphone charging cable",
-    "cashier counting money",
-    "grocery store counter",
-    "shop owner smartphone",
-    "man paying phone store",
-    "small business owner phone",
-    "retail store checkout",
-    "holding smartphone store",
-    "merchant counting cash",
-    "convenience store shelves",
-    "mobile phone screen hand",
-    "storekeeper working",
+    "cashier register",
+    "supermarket shelves",
+    "grocery store indoor",
+    "counting money desk",
+    "smartphone app screen",
+    "shopkeeper tablet",
+    "retail checkout counter",
+    "calculator accounting",
+    "small business office",
+    "credit card payment terminal",
+    "wallet cash desk",
+    "notebook pen accounting",
 ]
+
+# كلمات محظورة لمنع أي فيديو فيه حيوانات أو كلاب أو طبيعة أو شوارع
+BANNED_TAGS = {
+    "dog", "dogs", "cat", "cats", "animal", "animals", "pet", "pets",
+    "puppy", "kitten", "bird", "birds", "horse", "wildlife", "forest",
+    "street", "road", "highway", "traffic", "car", "cars", "park",
+    "beach", "ocean", "mountain", "nature", "tree", "trees", "flower",
+}
 
 # مواضيع مختلفة يتحدث عنها Gemini في كل فيديو
 SCRIPT_ANGLES = [
@@ -84,25 +88,40 @@ def generate_script():
     client = genai.Client(api_key=GEMINI_API_KEY)
     angle = random.choice(SCRIPT_ANGLES)
     prompt = f"""
-اكتب سيناريو قصير جداً وحماسي باللهجة العربية القريبة للناس (3 جمل مترابطة وسلسة في النطق، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" المخصص حصرياً لـ:
+اكتب سيناريو قصير جداً وحماسي (3 جمل مترابطة، مدته 12 ثانية) لفيديو ريلز لتطبيق "ديوني" المخصص حصرياً لـ:
 نقاط شحن الجوالات، البقالات والمحلات التجارية، وبسطات الدخان.
 ركز في هذا الفيديو تحديداً على الزاوية التالية: {angle}
-لا تضع نقاطاً كثيرة أو فواصل طويلة تقطع الكلام.
+
+مهم جداً للنطق الصوتي السليم:
+- اكتب كل جملة بنسختين:
+  1) LINE1 / LINE2 / LINE3: نص واضح بدون تشكيل ليُعرض ككتابة على الفيديو.
+  2) VOICE1 / VOICE2 / VOICE3: نفس الجملة بالضبط لكن بلغة عربية سليمة ومُشكَّلة بالكامل بالحركات (الفتحة، الضمة، الكسرة، السكون، الشدة، التنوين) لكي يقرأها قارئ النصوص الصوتي بنطق صحيح بدون أي خطأ، خصوصاً كلمة "دُيُونِي" و"مَحَلِّكَ" و"بَسْطَتِكَ".
+
 أعطني الرد بهذا الشكل فقط:
-LINE1: جملة خطافة سريعة تخاطب صاحب نقطة شحن أو محل أو بسطة دخان
+LINE1: جملة خطافة قصيرة تُعرض على الشاشة
+VOICE1: نفس الجملة مُشكَّلة بالكامل بالحركات للنطق الصحيح
 LINE2: الحل مع تطبيق ديوني (بدون نت، كشف حساب PDF، تذكير واتساب)
+VOICE2: نفس الجملة مُشكَّلة بالكامل بالحركات للنطق الصحيح (اكتب PDF بالعربية: بي دي إف)
 LINE3: دعوة سريعة لتحميل التطبيق مجاناً لمدة 10 أيام من الرابط في الوصف
-CAPTION: وصف قصير وجذاب للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان، مع ذكر أنه متاح بتجربة مجانية 10 أيام، ولا تكتب روابط لأنني سأضيفها تلقائياً، وأضف 4 هاشتاجات.
+VOICE3: نفس الجملة مُشكَّلة بالكامل بالحركات للنطق الصحيح
+CAPTION: وصف قصير وجذاب للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان، مع ذكر التجربة المجانية 10 أيام، وبدون روابط لأنني سأضيفها تلقائياً، وأضف 4 هاشتاجات.
 """
     txt = client.models.generate_content(
         model="gemini-3.5-flash-lite", contents=prompt
     ).text.strip()
+
     lines = [
-        "صاحب نقطة شحن أو بسطة دخان؟ الديون الصغيرة بتضيع على الدفتر!",
-        "مع تطبيق ديوني بتفتح حساب كل زبون وتاجر بدون نت وبضغطة زر!",
-        "حمّل التطبيق مجاناً لمدة 10 أيام من الرابط الموجود في الوصف!",
+        "هل تضيع ديونك الصغيرة في المحل؟",
+        "مع تطبيق ديوني احفظ كل الحسابات بدون إنترنت وبضغطة زر!",
+        "حمّل التطبيق مجاناً لمدة 10 أيام من الرابط في الوصف!",
+    ]
+    voice_lines = [
+        "هَلْ تَضِيعُ دُيُونُكَ الصَّغِيرَةُ فِي المَحَلِّ؟",
+        "مَعَ تَطْبِيقِ دُيُونِي، احْفَظْ كُلَّ الحِسَابَاتِ بِدُونِ إِنْتَرْنِت وَبِضَغْطَةِ زِرٍّ!",
+        "حَمِّلِ التَّطْبِيقَ مَجَّاناً لِمُدَّةِ عَشَرَةِ أَيَّامٍ مِنَ الرَّابِطِ فِي الوَصْفِ!",
     ]
     caption = txt
+
     for ln in txt.splitlines():
         if ln.startswith("LINE1:"):
             lines[0] = ln.replace("LINE1:", "").strip()
@@ -110,11 +129,16 @@ CAPTION: وصف قصير وجذاب للمنشور يستهدف نقاط الش�
             lines[1] = ln.replace("LINE2:", "").strip()
         elif ln.startswith("LINE3:"):
             lines[2] = ln.replace("LINE3:", "").strip()
+        elif ln.startswith("VOICE1:"):
+            voice_lines[0] = ln.replace("VOICE1:", "").strip()
+        elif ln.startswith("VOICE2:"):
+            voice_lines[1] = ln.replace("VOICE2:", "").strip()
+        elif ln.startswith("VOICE3:"):
+            voice_lines[2] = ln.replace("VOICE3:", "").strip()
         elif ln.startswith("CAPTION:"):
             caption = txt[txt.find("CAPTION:") + len("CAPTION:") :].strip()
             break
 
-    # إضافة رابط التنزيل المباشر وواتساب والتجربة المجانية تلقائياً لكل فيديو
     footer = (
         f"\n\n🎁 جرّب التطبيق مجاناً لمدة 10 أيام!\n"
         f"📥 رابط التنزيل المباشر (أندرويد):\n{DIRECT_DOWNLOAD_URL}\n"
@@ -123,7 +147,7 @@ CAPTION: وصف قصير وجذاب للمنشور يستهدف نقاط الش�
     if DIRECT_DOWNLOAD_URL not in caption:
         caption = caption + footer
 
-    return lines, caption
+    return lines, voice_lines, caption
 
 
 def download_pixabay_video(query, out_path, used_ids):
@@ -132,17 +156,47 @@ def download_pixabay_video(query, out_path, used_ids):
         "key": PIXABAY_API_KEY,
         "q": query,
         "video_type": "film",
-        "per_page": 30,  # زيادة النتائج لمنع التكرار
+        "category": "business",  # فلترة رسمية لفيديوهات الأعمال والمحلات فقط
+        "per_page": 30,
     }
     r = requests.get(url, params=params, timeout=30)
     r.raise_for_status()
-    hits = [h for h in r.json().get("hits", []) if h.get("id") not in used_ids]
+    all_hits = r.json().get("hits", [])
+
+    # تصفية صارمة: استبعاد المستخدم مسبقاً + استبعاد أي فيديو فيه كلمات محظورة
+    hits = []
+    for h in all_hits:
+        if h.get("id") in used_ids:
+            continue
+        tags_str = (h.get("tags") or "").lower()
+        tags_set = {t.strip() for t in tags_str.split(",")}
+        if tags_set & BANNED_TAGS:
+            continue
+        hits.append(h)
+
     if not hits:
-        hits = r.json().get("hits", [])
+        # محاولة احتياطية بكلمة مضمونة من داخل مكتب/محل
+        fallback_params = {
+            "key": PIXABAY_API_KEY,
+            "q": "counting money",
+            "video_type": "film",
+            "category": "business",
+            "per_page": 20,
+        }
+        fr = requests.get(url, params=fallback_params, timeout=30)
+        fr.raise_for_status()
+        hits = [
+            h for h in fr.json().get("hits", [])
+            if h.get("id") not in used_ids
+            and not ({t.strip() for t in (h.get("tags") or "").lower().split(",")} & BANNED_TAGS)
+        ]
+
     if not hits:
-        raise ValueError(f"No Pixabay video found for query: {query}")
+        raise ValueError(f"No clean store video found for query: {query}")
+
     video = random.choice(hits)
     used_ids.add(video.get("id"))
+    print(f"Selected video ID={video.get('id')} | tags={video.get('tags')}")
     videos = video.get("videos", {})
     video_info = videos.get("large") or videos.get("medium") or videos.get("small")
     video_url = video_info["url"]
@@ -273,34 +327,47 @@ def make_text_overlay(text, idx):
     return path
 
 
-async def make_voice(text, out_audio, voice_name):
+async def make_voice(text, out_audio, voice_name=MAIN_VOICE):
+    clean_text = (
+        text.replace("...", " ")
+        .replace("!", "، ")
+        .replace("؟", "؟ ")
+        .replace(".", " ")
+        .strip()
+    )
     communicate = edge_tts.Communicate(
-        text, voice=voice_name, rate="+12%"
+        clean_text, voice=voice_name, rate="+0%", pitch="+0Hz"
     )
     await communicate.save(out_audio)
 
 
-def build_video(lines, out_video="generated_reel.mp4"):
-    voice_name = random.choice(ARABIC_VOICES)
+def build_video(lines, voice_lines, out_video="generated_reel.mp4"):
     bg_color = random.choice(THEME_COLORS)
     chosen_queries = random.sample(VIDEO_QUERIES, k=len(lines))
     used_ids = set()
-    print(f"Using voice: {voice_name} | queries: {chosen_queries}")
+    print(f"Using natural voice: {MAIN_VOICE} | queries: {chosen_queries}")
+
+    # 1. توليد الصوت كاملاً دفعة واحدة من النص المُشكَّل بالحركات
+    full_script = "، ".join(v.strip() for v in voice_lines)
+    full_audio_path = "full_voice.mp3"
+    asyncio.run(make_voice(full_script, full_audio_path, MAIN_VOICE))
+    full_audio = AudioFileClip(full_audio_path)
+    total_duration = full_audio.duration
+
+    # 2. توزيع مدة الصوت المتصل على المشاهد بالتناسب مع طول كل جملة
+    lengths = [max(len(ln), 1) for ln in lines]
+    total_len = sum(lengths)
+    durations = [total_duration * (l / total_len) for l in lengths]
 
     clips = []
     shot_path = get_random_screenshot()
 
-    for i, line in enumerate(lines):
-        audio_path = f"voice_{i}.mp3"
-        asyncio.run(make_voice(line, audio_path, voice_name))
-        audio_clip = AudioFileClip(audio_path)
-        duration = audio_clip.duration
-
+    for i, (line, duration) in enumerate(zip(lines, durations)):
         if i == 1 and shot_path:
             scene_img = make_app_scene_image(
                 line, shot_path, bg_color, f"app_scene_{i}.png"
             )
-            composed = ImageClip(scene_img).set_duration(duration).set_audio(audio_clip)
+            composed = ImageClip(scene_img).set_duration(duration)
             clips.append(composed)
             continue
 
@@ -324,10 +391,10 @@ def build_video(lines, out_video="generated_reel.mp4"):
         overlay_clip = ImageClip(overlay_path).set_duration(duration)
 
         composed = CompositeVideoClip([bg_clip, overlay_clip], size=(1080, 1920))
-        composed = composed.set_audio(audio_clip)
         clips.append(composed)
 
-    final = concatenate_videoclips(clips, method="compose")
+    # 3. دمج المشاهد أولاً ثم تركيب الصوت المتصل فوقها بالكامل
+    final = concatenate_videoclips(clips, method="compose").set_audio(full_audio)
     final.write_videofile(out_video, fps=24, codec="libx264", audio_codec="aac")
     return out_video
 
@@ -346,7 +413,8 @@ def post_video_facebook(caption, video_path):
 
 
 if __name__ == "__main__":
-    lines, caption = generate_script()
+    lines, voice_lines, caption = generate_script()
     print("SCRIPT:", lines)
-    video_path = build_video(lines)
+    print("VOICE:", voice_lines)
+    video_path = build_video(lines, voice_lines)
     post_video_facebook(caption, video_path)
