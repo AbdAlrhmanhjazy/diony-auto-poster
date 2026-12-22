@@ -26,6 +26,8 @@ FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
 PIXABAY_API_KEY = os.environ["PIXABAY_API_KEY"]
 GRAPH_VERSION = "v21.0"
 
+DIRECT_DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
+
 # أصوات عربية متنوعة عشان ما يكون نفس المعلّق كل مرة
 ARABIC_VOICES = [
     "ar-JO-TaimNeural",
@@ -89,8 +91,8 @@ def generate_script():
 أعطني الرد بهذا الشكل فقط:
 LINE1: جملة خطافة سريعة تخاطب صاحب نقطة شحن أو محل أو بسطة دخان
 LINE2: الحل مع تطبيق ديوني (بدون نت، كشف حساب PDF، تذكير واتساب)
-LINE3: دعوة سريعة للتواصل على واتساب لتفعيل نسختك الآن
-CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان مع رابط https://wa.me/972598772126 و4 هاشتاجات.
+LINE3: دعوة سريعة لتحميل التطبيق مجاناً لمدة 10 أيام من الرابط في الوصف
+CAPTION: وصف قصير وجذاب للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان، مع ذكر أنه متاح بتجربة مجانية 10 أيام، ولا تكتب روابط لأنني سأضيفها تلقائياً، وأضف 4 هاشتاجات.
 """
     txt = client.models.generate_content(
         model="gemini-3.5-flash-lite", contents=prompt
@@ -98,7 +100,7 @@ CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن وال�
     lines = [
         "صاحب نقطة شحن أو بسطة دخان؟ الديون الصغيرة بتضيع على الدفتر!",
         "مع تطبيق ديوني بتفتح حساب كل زبون وتاجر بدون نت وبضغطة زر!",
-        "تواصل معنا على واتساب الآن لتفعيل نسختك!",
+        "حمّل التطبيق مجاناً لمدة 10 أيام من الرابط الموجود في الوصف!",
     ]
     caption = txt
     for ln in txt.splitlines():
@@ -111,6 +113,16 @@ CAPTION: وصف قصير للمنشور يستهدف نقاط الشحن وال�
         elif ln.startswith("CAPTION:"):
             caption = txt[txt.find("CAPTION:") + len("CAPTION:") :].strip()
             break
+
+    # إضافة رابط التنزيل المباشر وواتساب والتجربة المجانية تلقائياً لكل فيديو
+    footer = (
+        f"\n\n🎁 جرّب التطبيق مجاناً لمدة 10 أيام!\n"
+        f"📥 رابط التنزيل المباشر (أندرويد):\n{DIRECT_DOWNLOAD_URL}\n"
+        f"💬 للتواصل والتفعيل عبر واتساب:\nhttps://wa.me/972598772126"
+    )
+    if DIRECT_DOWNLOAD_URL not in caption:
+        caption = caption + footer
+
     return lines, caption
 
 
