@@ -13,7 +13,14 @@ TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
-GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}"
+
+MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+    "gemini-1.5-flash-latest",
+    "gemini-1.5-pro",
+]
 
 TEMPLATES = [
     {"name": "احسبها معي", "bg": (30, 41, 59), "accent": (251, 146, 60), "tag": "سلسلة احسبها معي"},
@@ -52,6 +59,20 @@ def send_telegram(text):
         pass
 
 
+def call_gemini(prompt):
+    payload = {"contents": [{"parts": [{"text": prompt}]}]}
+    last_err = None
+    for model in MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+        r = requests.post(url, json=payload, timeout=30)
+        if r.status_code == 200:
+            raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            raw = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
+            return json.loads(raw)
+        last_err = f"{model} -> {r.status_code}: {r.text}"
+    raise RuntimeError(f"لم يعمل أي موديل من القائمة. آخر خطأ: {last_err}")
+
+
 def generate_post_content(tpl):
     topic = random.choice(TOPICS)
     tags = random.choice(HASHTAGS_POOL)
@@ -71,12 +92,7 @@ def generate_post_content(tpl):
   "comment": "أول تعليق يوجه الزبون للمنشور المثبت للتحميل وللتواصل مع الإدارة ومجموعة المستخدمين"
 }}
 """
-    payload = {"contents": [{"parts": [{"text": prompt}]}]}
-    r = requests.post(GEMINI_URL, json=payload, timeout=30)
-    r.raise_for_status()
-    raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-    raw = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
-    return json.loads(raw)
+    return call_gemini(prompt)
 
 
 def create_image(tpl, out_path="post_img.png"):
