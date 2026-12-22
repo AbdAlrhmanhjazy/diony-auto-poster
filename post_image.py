@@ -14,14 +14,6 @@ TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
 
-MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-    "gemini-1.5-flash",
-    "gemini-1.5-flash-latest",
-    "gemini-1.5-pro",
-]
-
 TEMPLATES = [
     {"name": "احسبها معي", "bg": (30, 41, 59), "accent": (251, 146, 60), "tag": "سلسلة احسبها معي"},
     {"name": "بقالات ومحلات", "bg": (15, 23, 42), "accent": (34, 197, 94), "tag": "للبقالات والمحلات"},
@@ -59,10 +51,27 @@ def send_telegram(text):
         pass
 
 
+def get_available_models():
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+    r = requests.get(url, timeout=20)
+    if r.status_code != 200:
+        raise RuntimeError(f"فشل جلب قائمة الموديلات ({r.status_code}): {r.text}")
+    models = []
+    for m in r.json().get("models", []):
+        if "generateContent" in m.get("supportedGenerationMethods", []):
+            name = m["name"].replace("models/", "")
+            models.append(name)
+    return models
+
+
 def call_gemini(prompt):
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
+    available = get_available_models()
+    if not available:
+        raise RuntimeError("المفتاح الحالي لا يحتوي على أي موديل يدعم generateContent.")
+
     last_err = None
-    for model in MODELS:
+    for model in available:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
         r = requests.post(url, json=payload, timeout=30)
         if r.status_code == 200:
@@ -70,7 +79,7 @@ def call_gemini(prompt):
             raw = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
             return json.loads(raw)
         last_err = f"{model} -> {r.status_code}: {r.text}"
-    raise RuntimeError(f"لم يعمل أي موديل من القائمة. آخر خطأ: {last_err}")
+    raise RuntimeError(f"لم يعمل أي موديل. آخر خطأ: {last_err}")
 
 
 def generate_post_content(tpl):
