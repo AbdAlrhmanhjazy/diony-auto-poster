@@ -14,7 +14,6 @@ from moviepy.editor import (
 )
 import requests
 
-# الإعدادات من GitHub Secrets
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
 PIXABAY_API_KEY = os.environ["PIXABAY_API_KEY"].strip()
 FB_PAGE_ID = os.environ["FB_PAGE_ID"].strip()
@@ -23,14 +22,15 @@ TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
-GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}"
 
 SCRIPT_ANGLES = [
+    "سلسلة احسبها معي: صاحب نقطة شحن جوالات بيبيع بـ 500 في اليوم، كيف يكتشف وين راحوا 50 شيكل نقصوا من الدرج باستخدام تطبيق ديوني",
+    "سلسلة احسبها معي: بقالة بتسجل 20 دين يومياً على الورق ونسي زبونين بدون كتابة، شوف كم بتخسر آخر الشهر بدون تطبيق ديوني",
     "مشكلة ضياع دفتر الديون أو تلفه في البقالات والمحلات، وكيف يحلها تطبيق ديوني أوفلاين بدون إنترنت",
     "أصحاب نقط شحن الجوالات وبسط الدخان وتراكم الحسابات اليومية، وكيف ينظمها تطبيق ديوني بسهولة",
     "حماية حسابات المحل برمز سري PIN، ولو الجوال اتفرمت أو خرب تتواصل مع الإدارة وتسترجع كل بياناتك بسهولة",
     "ميزة كشف الحساب PDF وإرسال تذكير جاهز للزبون على واتساب بدون إحراج",
-    "كيف تتابع أرباحك وديونك في المحل بدقة وسرعة من الجوال بدون نت وبدون اشتراكات شهرية معقدة",
     "الخصوصية والأمان في تطبيق ديوني: بيانات الزباين محفوظة على جوالك نفسه وخفيف على الجوالات الضعيفة",
 ]
 
@@ -50,7 +50,7 @@ VOICES = [
 ]
 
 HASHTAGS_POOL = [
-    "#تطبيق_ديوني #ديون #محلات #بقالة #أوفلاين",
+    "#تطبيق_ديوني #احسبها_معي #ديون #محلات #بقالة",
     "#تطبيق_ديوني #نقطة_شحن #حسابات #تجارة #أندرويد",
     "#تطبيق_ديوني #بسطة_دخان #إدارة_محلات #دفتر_ديون",
 ]
@@ -80,14 +80,14 @@ def generate_script():
 تعليمات مهمة:
 - ابدأ بأول جملة كـ Hook صادم أو سؤال يجذب الانتباه خلال أول 3 ثواني.
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته (ولا تتكلم عن نسخ احتياطي سحابي تلقائي).
-- اختم بدعوة واضحة لتحميل التطبيق من الرابط في أول تعليق.
+- اختم بدعوة واضحة لتحميل التطبيق من المنشور المثبت في أعلى الصفحة أو الرابط في أول تعليق، والانضمام لمجموعة مستخدمي التطبيق لتبادل الخبرات.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
 
 أعطني الرد بصيغة JSON صحيح فقط بدون أي كلام قبله أو بعده:
 {{
   "voiceover": "نص التعليق الصوتي الجاهز للقراءة بصوت واضح ومباشر",
   "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات",
-  "comment": "تعليق أول يشرح للزبون كيف يحمّل التطبيق أو يتواصل لطلب النسخة"
+  "comment": "تعليق أول يوجه الزبون للمنشور المثبت للتحميل وللانضمام لمجموعة مستخدمي تطبيق ديوني"
 }}
 """
     payload = {"contents": [{"parts": [{"text": prompt}]}]}
@@ -165,7 +165,6 @@ def build_video(bg_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
     for p in bg_paths:
         c = VideoFileClip(p).without_audio()
         c = fit_vertical(c, target_w, target_h)
-        # أخذ مقطع قصير من كل فيديو لتنويع المشاهد (Multi-Scene)
         seg_len = min(c.duration, max(6, duration / len(bg_paths)))
         clips.append(c.subclip(0, seg_len))
 
@@ -175,10 +174,8 @@ def build_video(bg_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
         base = concatenate_videoclips([base] * repeats, method="compose")
     base = base.subclip(0, duration)
 
-    # طبقة تلوين سينمائي خفيفة لزيادة الاحترافية
     overlay = ColorClip(size=(target_w, target_h), color=(10, 15, 25)).set_opacity(0.22).set_duration(duration)
 
-    # شريط تقدم سفلي (Progress Bar)
     bar_h = 10
     progress_bar = (
         ColorClip(size=(target_w, bar_h), color=(37, 211, 102))
