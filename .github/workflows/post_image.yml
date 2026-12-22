@@ -2,8 +2,8 @@ name: Diony Auto Post Images
 
 on:
   schedule:
-    # يعمل تلقائياً كل ساعة (في الدقيقة 0 من كل ساعة)
-    - cron: '0 * * * *'
+    # يعمل تلقائياً كل 4 ساعات في الدقيقة 0
+    - cron: '0 */4 * * *'
   workflow_dispatch: # لتشغيله يدوياً وقت ما بدك للتجربة
 
 jobs:
