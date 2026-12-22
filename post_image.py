@@ -51,8 +51,21 @@ def get_font(size):
     return ImageFont.load_default()
 
 
-def generate_post():
+def call_gemini_with_fallback(prompt):
     client = genai.Client(api_key=GEMINI_API_KEY)
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
+    for model_name in models_to_try:
+        try:
+            return client.models.generate_content(
+                model=model_name, contents=prompt
+            ).text.strip()
+        except Exception as e:
+            print(f"⚠️ فشل الموديل {model_name}: {e} — جاري تجربة الموديل البديل...")
+            time.sleep(2)
+    raise RuntimeError("تعذّر الاتصال بموديلات Gemini حالياً، حاول مرة أخرى لاحقاً.")
+
+
+def generate_post():
     chosen_topic = random.choice(TOPICS)
     seed = datetime.now().strftime("%Y-%m-%d %H:%M")
 
@@ -76,9 +89,7 @@ HEADLINE: عنوان رئيسي قصير جداً (3 إلى 5 كلمات) للص
 BODY: جملة واحدة قصيرة تصف الميزة
 CAPTION: نص المنشور الكامل حسب القواعد أعلاه
 """
-    txt = client.models.generate_content(
-        model="gemini-3.5-flash-lite", contents=prompt
-    ).text.strip()
+    txt = call_gemini_with_fallback(prompt)
 
     headline = "ديون محلك وبسطتك بأمان"
     body = "تطبيق ديوني لنقاط الشحن والمحلات وبسطات الدخان — يعمل بدون إنترنت."
@@ -93,7 +104,6 @@ CAPTION: نص المنشور الكامل حسب القواعد أعلاه
             caption = txt[txt.find("CAPTION:") + len("CAPTION:") :].strip()
             break
 
-    # نترك الكابشن بدون روابط لزيادة الوصول على فيسبوك، ونضيف الروابط في أول تعليق تلقائياً
     return headline, body, caption
 
 
