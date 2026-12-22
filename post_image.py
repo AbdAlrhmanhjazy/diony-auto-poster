@@ -2,6 +2,7 @@ import glob
 import os
 import random
 import textwrap
+import time
 from datetime import datetime
 import requests
 from PIL import Image, ImageDraw, ImageFont
@@ -13,16 +14,19 @@ FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
 GRAPH_VERSION = "v21.0"
 
 DIRECT_DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
+WHATSAPP_URL = "https://wa.me/972598772126"
 
 TOPICS = [
-    "خطر نسيان ديون الزبائن في المحلات وكيف تحفظ حقك بدقة",
+    "موقف محرج مع زبون أنكر إنه أخذ أغراض بدَين لأن الورقة انقطعت أو ضاعت",
+    "تعب صاحب البقالة آخر اليوم وهو بيحسب الدفتر الورقي وبيلاقي فرق في الحساب",
+    "صاحب نقطة شحن جوالات بينسى يسجّل رصيد زبون مستعجل وقت الزحمة",
+    "صاحب بسطة دخان بيعطي علب بالدَين وبعد أسبوع بينسى كم صار عالزبون",
+    "انقطاع الإنترنت عند التاجر وحاجته لتطبيق حسابات شغال 100% أوفلاين بدون نت",
+    "إحراج مطالبة الزبون بالفلوس وجهاً لوجه، وكيف تذكير الواتساب الرسمي في التطبيق بحل المشكلة بذوق",
     "ميزة كشف الحساب PDF بضغطة زر وأثرها في كسب ثقة الزبون",
-    "تذكير الزبائن بالواتساب بأسلوب لطيف ومحترم بدون إحراج",
-    "مقارنة بين دفتر الورق الذي يضيع وتطبيق ديوني بدون إنترنت",
-    "حماية حسابات المحل برقم سري PIN ونسخ احتياطي آمن",
-    "كيف تتابع ديون الموردين والتجار وتنظم دفعاتك اليومية",
+    "حماية حسابات المحل برقم سري PIN ونسخ احتياطي آمن لو الجوال اتفرمت أو خرب",
+    "كيف تتابع ديون الموردين والتجار وتنظم دفعاتك اليومية بسهولة",
     "توفير الوقت عند تسديد الديون وإرسال إيصال فوري للزبون",
-    "أهمية العمل بدون إنترنت لأصحاب نقاط الشحن والمحلات وبسطات الدخان",
 ]
 
 THEMES = [
@@ -53,16 +57,24 @@ def generate_post():
     seed = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     prompt = f"""
-اكتب منشوراً ترويجياً قصيراً وجذاباً لتطبيق "ديوني" المخصص حصرياً لـ:
-نقاط شحن الجوالات، المحلات والبقالات، وبسطات الدخان.
-ركز في هذا المنشور تحديداً على هذا الموضوع:
+أنت خبير تسويق ميداني للتجار وأصحاب المحلات البسطاء: نقاط شحن الجوالات، المحلات والبقالات، وبسطات الدخان.
+اكتب منشور فيسبوك قصير وجذاب باللهجة البيضاء القريبة من الشارع عن تطبيق "ديوني" (تطبيق أندرويد أوفلاين لإدارة الديون).
+
+ركز في هذا المنشور تحديداً على هذا الموضوع / الموقف:
 «{chosen_topic}»
 معرّف التنويع (لا تكرر أي صياغة سابقة): {seed}
+
+القواعد الصارمة للـ CAPTION:
+1. ابدأ بسطر خطّاف (Hook) يلمس مشكلة التاجر اليومية أو موقف حقيقي.
+2. لا تضع أي روابط نهائياً داخل النص (لأن الروابط تُنشر تلقائياً في أول تعليق).
+3. اذكر أن التطبيق متاح بتجربة مجانية 10 أيام ويعمل بدون إنترنت.
+4. اختم بدعوة واضحة للتعليق مثل: "اكتب كلمة (ديوني) أو (تم) في تعليق وهيبعتلك رابط التحميل المباشر فوراً 👇"
+5. أضف 4 هاشتاجات مناسبة في النهاية.
 
 أعطني الرد بهذا الشكل فقط:
 HEADLINE: عنوان رئيسي قصير جداً (3 إلى 5 كلمات) للصورة
 BODY: جملة واحدة قصيرة تصف الميزة
-CAPTION: وصف قصير وجذاب للمنشور يستهدف نقاط الشحن والمحلات وبسطات الدخان، مع ذكر أنه متاح بتجربة مجانية 10 أيام، ولا تكتب روابط لأنني سأضيفها تلقائياً، وأضف 4 هاشتاجات.
+CAPTION: نص المنشور الكامل حسب القواعد أعلاه
 """
     txt = client.models.generate_content(
         model="gemini-3.5-flash-lite", contents=prompt
@@ -81,15 +93,7 @@ CAPTION: وصف قصير وجذاب للمنشور يستهدف نقاط الش�
             caption = txt[txt.find("CAPTION:") + len("CAPTION:") :].strip()
             break
 
-    # إضافة رابط التنزيل المباشر وواتساب والتجربة المجانية تلقائياً لكل منشور
-    footer = (
-        f"\n\n🎁 جرّب التطبيق مجاناً لمدة 10 أيام!\n"
-        f"📥 رابط التنزيل المباشر (أندرويد):\n{DIRECT_DOWNLOAD_URL}\n"
-        f"💬 للتواصل والتفعيل عبر واتساب:\nhttps://wa.me/972598772126"
-    )
-    if DIRECT_DOWNLOAD_URL not in caption:
-        caption = caption + footer
-
+    # نترك الكابشن بدون روابط لزيادة الوصول على فيسبوك، ونضيف الروابط في أول تعليق تلقائياً
     return headline, body, caption
 
 
@@ -186,7 +190,7 @@ def make_image(headline, body, out_path="generated_post.png"):
     font_cta = get_font(32)
     draw.text(
         (W // 2, 1020),
-        "حمّل التطبيق مجاناً لمدة 10 أيام • رابط التحميل في الوصف",
+        "تجربة مجانية 10 أيام • رابط التحميل في أول تعليق",
         font=font_cta,
         fill=accent_color,
         anchor="mm",
@@ -195,6 +199,26 @@ def make_image(headline, body, out_path="generated_post.png"):
 
     img.convert("RGB").save(out_path, "PNG")
     return out_path
+
+
+def add_first_comment(post_id):
+    """ينزل أول تعليق تلقائياً فيه رابط التحميل المباشر وواتساب"""
+    time.sleep(3)
+    comment_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{post_id}/comments"
+    comment_text = (
+        f"🎁 جرّب تطبيق «ديوني» مجاناً لمدة 10 أيام (أندرويد - يعمل بدون نت)!\n\n"
+        f"📥 رابط التنزيل المباشر:\n{DIRECT_DOWNLOAD_URL}\n\n"
+        f"💬 للتواصل والتفعيل عبر واتساب:\n{WHATSAPP_URL}"
+    )
+    res = requests.post(
+        comment_url,
+        data={"message": comment_text, "access_token": FB_ACCESS_TOKEN},
+        timeout=30,
+    )
+    if res.status_code == 200:
+        print("✅ تم إضافة أول تعليق برابط التحميل بنجاح!")
+    else:
+        print(f"⚠️ فشل إضافة التعليق التلقائي: {res.status_code} {res.text}")
 
 
 def post_image_facebook(caption, image_path):
@@ -208,6 +232,11 @@ def post_image_facebook(caption, image_path):
         )
     print("Facebook Image Status:", r.status_code, r.text)
     r.raise_for_status()
+
+    data = r.json()
+    target_id = data.get("post_id") or data.get("id")
+    if target_id:
+        add_first_comment(target_id)
 
 
 if __name__ == "__main__":
