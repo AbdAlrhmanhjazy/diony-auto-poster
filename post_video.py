@@ -92,10 +92,16 @@ def call_gemini(prompt):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
         r = requests.post(url, json=payload, timeout=30)
         if r.status_code == 200:
-            raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            raw = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
-            return json.loads(raw)
-        last_err = f"{model} -> {r.status_code}: {r.text}"
+            try:
+                raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
+                if match:
+                    return json.loads(match.group(0))
+                last_err = f"{model} -> الرد لا يحتوي على JSON صحيح"
+            except Exception as e:
+                last_err = f"{model} -> خطأ في قراءة JSON: {e}"
+        else:
+            last_err = f"{model} -> {r.status_code}: {r.text}"
     raise RuntimeError(f"لم يعمل أي موديل. آخر خطأ: {last_err}")
 
 
