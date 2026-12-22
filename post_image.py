@@ -14,6 +14,16 @@ TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
 
+DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
+WHATSAPP_URL = "https://wa.me/972598772126"
+
+FIRST_COMMENT_TEXT = (
+    "📥 رابط تحميل تطبيق ديوني مباشرة:\n"
+    f"{DOWNLOAD_URL}\n\n"
+    "💬 للتواصل مع الإدارة أو الاستفسار (واسترجاع البيانات عند فرمتة الجوال) على واتساب:\n"
+    f"{WHATSAPP_URL}"
+)
+
 TEMPLATES = [
     {"name": "احسبها معي", "bg": (30, 41, 59), "accent": (251, 146, 60), "tag": "سلسلة احسبها معي"},
     {"name": "بقالات ومحلات", "bg": (15, 23, 42), "accent": (34, 197, 94), "tag": "للبقالات والمحلات"},
@@ -73,12 +83,18 @@ def call_gemini(prompt):
     last_err = None
     for model in available:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
-        r = requests.post(url, json=payload, timeout=30)
-        if r.status_code == 200:
-            raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            raw = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
-            return json.loads(raw)
-        last_err = f"{model} -> {r.status_code}: {r.text}"
+        try:
+            r = requests.post(url, json=payload, timeout=60)
+            if r.status_code == 200:
+                raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
+                if match:
+                    return json.loads(match.group(0))
+                last_err = f"{model} -> الرد لا يحتوي على JSON صحيح"
+            else:
+                last_err = f"{model} -> {r.status_code}: {r.text}"
+        except Exception as e:
+            last_err = f"{model} -> خطأ في الاتصال أو المهلة: {e}"
     raise RuntimeError(f"لم يعمل أي موديل. آخر خطأ: {last_err}")
 
 
@@ -92,13 +108,12 @@ def generate_post_content(tpl):
 
 معلومة مهمة:
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته (ولا تتكلم عن نسخ سحابي تلقائي).
-- اذكر في نهاية البوست أو التعليق الأول أن رابط التحميل وفيديو الشرح موجود في المنشور المثبت في أعلى الصفحة، ويمكن الانضمام لمجموعة المستخدمين.
+- اذكر في نهاية البوست أن رابط التحميل والتواصل موجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
 
 أعطني الرد بصيغة JSON فقط بدون أي كلام إضافي:
 {{
-  "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات",
-  "comment": "أول تعليق يوجه الزبون للمنشور المثبت للتحميل وللتواصل مع الإدارة ومجموعة المستخدمين"
+  "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات"
 }}
 """
     return call_gemini(prompt)
@@ -128,7 +143,7 @@ def create_image(tpl, out_path="post_img.png"):
     return out_path
 
 
-def upload_photo(img_path, caption, first_comment):
+def upload_photo(img_path, caption):
     url = f"{GRAPH_URL}/{FB_PAGE_ID}/photos"
     with open(img_path, "rb") as f:
         r = requests.post(
@@ -140,10 +155,10 @@ def upload_photo(img_path, caption, first_comment):
     r.raise_for_status()
     post_id = r.json().get("post_id") or r.json().get("id")
 
-    if post_id and first_comment:
+    if post_id:
         requests.post(
             f"{GRAPH_URL}/{post_id}/comments",
-            data={"access_token": FB_ACCESS_TOKEN, "message": first_comment},
+            data={"access_token": FB_ACCESS_TOKEN, "message": FIRST_COMMENT_TEXT},
             timeout=30,
         )
     return post_id
@@ -154,7 +169,7 @@ def main():
         tpl = random.choice(TEMPLATES)
         content = generate_post_content(tpl)
         img_path = create_image(tpl, "post_img.png")
-        post_id = upload_photo(img_path, content["caption"], content.get("comment", ""))
+        post_id = upload_photo(img_path, content["caption"])
         send_telegram(
             f"✅ تم نشر صورة جديدة على صفحة «تطبيق ديوني»\n"
             f"🎨 القالب: {tpl['name']}\n"
