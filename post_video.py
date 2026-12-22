@@ -90,18 +90,18 @@ def call_gemini(prompt):
     last_err = None
     for model in available:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
-        r = requests.post(url, json=payload, timeout=30)
-        if r.status_code == 200:
-            try:
+        try:
+            r = requests.post(url, json=payload, timeout=60)
+            if r.status_code == 200:
                 raw = r.json()["candidates"][0]["content"]["parts"][0]["text"]
                 match = re.search(r"\{.*\}", raw, flags=re.DOTALL)
                 if match:
                     return json.loads(match.group(0))
                 last_err = f"{model} -> الرد لا يحتوي على JSON صحيح"
-            except Exception as e:
-                last_err = f"{model} -> خطأ في قراءة JSON: {e}"
-        else:
-            last_err = f"{model} -> {r.status_code}: {r.text}"
+            else:
+                last_err = f"{model} -> {r.status_code}: {r.text}"
+        except Exception as e:
+            last_err = f"{model} -> خطأ في الاتصال أو المهلة: {e}"
     raise RuntimeError(f"لم يعمل أي موديل. آخر خطأ: {last_err}")
 
 
