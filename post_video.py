@@ -17,6 +17,8 @@ from moviepy.editor import (
     ImageClip,
     AudioFileClip,
     CompositeVideoClip,
+    CompositeAudioClip,
+    ColorClip,
     concatenate_videoclips,
 )
 from google import genai
@@ -28,6 +30,7 @@ PIXABAY_API_KEY = os.environ["PIXABAY_API_KEY"]
 GRAPH_VERSION = "v21.0"
 
 DIRECT_DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
+GITHUB_RELEASE_API = "https://api.github.com/repos/AbdAlrhmanhjazy/Daftre/releases/latest"
 WHATSAPP_URL = "https://wa.me/972598772126"
 
 # صوت عربي طبيعي واحد ثابت (تقدر تغيّره إلى ar-EG-ShakirNeural إذا تفضل المصري)
@@ -69,7 +72,7 @@ BANNED_TAGS = {
 SCRIPT_ANGLES = [
     "موقف محرج مع زبون أنكر إنه أخذ أغراض بدَين لأن الورقة انقطعت أو ضاعت",
     "مشكلة نسيان الديون الصغيرة اليومية في نقاط شحن الجوالات وبسطات الدخان وقت الزحمة",
-    "ضياع أو تلف الدفتر الورقي وكيف تطبيق ديوني بيحفظ كل الحسابات 100% بدون إنترنت",
+    "ضياع أو تلف الدفتر الورقي وكيف تطبيق ديوني بيحفظ كل الحسابات بدون إنترنت",
     "إحراج مطالبة الزبون بالفلوس وجهاً لوجه، وكيف تذكير الواتساب الرسمي في التطبيق بحل المشكلة بذوق",
     "إرسال كشف حساب PDF رسمي للزبون بضغطة زر وكسب ثقته",
     "حماية حسابات المحل برمز سري PIN والنسخ الاحتياطي لو الجوال اتفرمت أو خرب",
@@ -86,6 +89,16 @@ def get_font(size):
         if os.path.exists(p):
             return ImageFont.truetype(p, size)
     return ImageFont.load_default()
+
+
+def get_latest_version():
+    try:
+        r = requests.get(GITHUB_RELEASE_API, timeout=10)
+        if r.status_code == 200:
+            return r.json().get("tag_name", "")
+    except Exception:
+        pass
+    return ""
 
 
 def call_gemini_with_fallback(prompt):
@@ -365,6 +378,16 @@ def build_video(lines, voice_lines, out_video="generated_reel.mp4"):
     full_audio = AudioFileClip(full_audio_path)
     total_duration = full_audio.duration
 
+    # دمج موسيقى خلفية هادئة (10%) إذا وُجد ملف bg_music.mp3
+    final_audio = full_audio
+    if os.path.exists("bg_music.mp3"):
+        bg_music = AudioFileClip("bg_music.mp3").volumex(0.10)
+        if bg_music.duration < total_duration:
+            bg_music = bg_music.audio_loop(duration=total_duration)
+        else:
+            bg_music = bg_music.subclip(0, total_duration)
+        final_audio = CompositeAudioClip([full_audio, bg_music])
+
     lengths = [max(len(ln), 1) for ln in lines]
     total_len = sum(lengths)
     durations = [total_duration * (l / total_len) for l in lengths]
@@ -374,22 +397,14 @@ def build_video(lines, voice_lines, out_video="generated_reel.mp4"):
 
     for i, (line, duration) in enumerate(zip(lines, durations)):
         if i == 1 and shot_path:
-            scene_img = make_app_scene_image(
-                line, shot_path, bg_color, f"app_scene_{i}.png"
-            )
-            composed = ImageClip(scene_img).set_duration(duration)
-            clips.append(composed)
+            scene_img = make_app_scene_image(line, shot_path, bg_color, f"app_scene_{i}.png")
+            clips.append(ImageClip(scene_img).set_duration(duration))
             continue
 
         raw_video = f"bg_{i}.mp4"
         download_pixabay_video(chosen_queries[i], raw_video, used_ids)
         bg_clip = VideoFileClip(raw_video).without_audio()
-
-        if bg_clip.duration < duration:
-            bg_clip = bg_clip.loop(duration=duration)
-        else:
-            bg_clip = bg_clip.subclip(0, duration)
-
+        bg_clip = bg_clip.loop(duration=duration) if bg_clip.duration < duration else bg_clip.subclip(0, duration)
         bg_clip = bg_clip.resize(height=1920)
         if bg_clip.w > 1080:
             x_center = bg_clip.w / 2
@@ -397,23 +412,32 @@ def build_video(lines, voice_lines, out_video="generated_reel.mp4"):
         else:
             bg_clip = bg_clip.resize(width=1080)
 
-        overlay_path = make_text_overlay(line, i)
-        overlay_clip = ImageClip(overlay_path).set_duration(duration)
+        overlay_clip = ImageClip(make_text_overlay(line, i)).set_duration(duration)
+        clips.append(CompositeVideoClip([bg_clip, overlay_clip], size=(1080, 1920)))
 
-        composed = CompositeVideoClip([bg_clip, overlay_clip], size=(1080, 1920))
-        clips.append(composed)
+    base_video = concatenate_videoclips(clips, method="compose")
 
-    final = concatenate_videoclips(clips, method="compose").set_audio(full_audio)
+    # شريط تقدّم ذهبي رفيع أسفل الفيديو لزيادة مدة المشاهدة
+    bar_w = 1080
+    progress_bar = (
+        ColorClip(size=(bar_w, 12), color=(218, 179, 86))
+        .set_duration(total_duration)
+        .set_position(lambda t: (-bar_w + int(bar_w * (t / total_duration)), 1908))
+    )
+
+    final = CompositeVideoClip([base_video, progress_bar], size=(1080, 1920)).set_audio(final_audio)
     final.write_videofile(out_video, fps=24, codec="libx264", audio_codec="aac")
     return out_video
 
 
 def add_first_comment(video_id):
-    """ينزل أول تعليق تلقائياً فيه رابط التحميل المباشر وواتساب"""
+    """ينزل أول تعليق تلقائياً فيه رقم آخر إصدار ورابط التحميل وواتساب"""
     time.sleep(3)
+    ver = get_latest_version()
+    ver_text = f" (إصدار {ver})" if ver else ""
     comment_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{video_id}/comments"
     comment_text = (
-        f"🎁 جرّب تطبيق «ديوني» مجاناً لمدة 10 أيام (أندرويد - يعمل بدون نت)!\n\n"
+        f"🎁 جرّب تطبيق «ديوني»{ver_text} مجاناً لمدة 10 أيام (أندرويد - يعمل بدون نت)!\n\n"
         f"📥 رابط التنزيل المباشر:\n{DIRECT_DOWNLOAD_URL}\n\n"
         f"💬 للتواصل والتفعيل عبر واتساب:\n{WHATSAPP_URL}"
     )
