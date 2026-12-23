@@ -173,6 +173,9 @@ def download_stock_clips(count=3):
     paths = []
     used_urls = set()
     keywords = random.sample(SEARCH_KEYWORDS, k=min(count, len(SEARCH_KEYWORDS)))
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    }
 
     for idx, kw in enumerate(keywords):
         url = "https://pixabay.com/api/videos/"
@@ -182,11 +185,19 @@ def download_stock_clips(count=3):
             "per_page": 10,
             "video_type": "film",
         }
-        r = requests.get(url, params=params, timeout=30)
-        r.raise_for_status()
-        hits = r.json().get("hits", [])
+        try:
+            r = requests.get(url, params=params, headers=headers, timeout=30)
+            if r.status_code == 429:
+                time.sleep(5)
+                continue
+            r.raise_for_status()
+            hits = r.json().get("hits", [])
+        except Exception:
+            continue
+
         if not hits:
             continue
+
         random.shuffle(hits)
         for hit in hits:
             v_info = hit["videos"]
@@ -195,15 +206,22 @@ def download_stock_clips(count=3):
                 continue
             used_urls.add(v_url)
             path = f"bg_{idx}.mp4"
-            vr = requests.get(v_url, timeout=60)
-            vr.raise_for_status()
-            with open(path, "wb") as f:
-                f.write(vr.content)
-            paths.append(path)
-            break
+            try:
+                vr = requests.get(v_url, headers=headers, timeout=60)
+                if vr.status_code == 429:
+                    time.sleep(4)
+                    continue
+                vr.raise_for_status()
+                with open(path, "wb") as f:
+                    f.write(vr.content)
+                paths.append(path)
+                time.sleep(2)
+                break
+            except Exception:
+                continue
 
     if not paths:
-        raise RuntimeError("لم يتم العثور على فيديوهات مناسبة في Pixabay")
+        raise RuntimeError("لم يتم العثور على فيديوهات مناسبة أو تم تقييد التحميل مؤقتاً من Pixabay")
     return paths
 
 
