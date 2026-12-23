@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق ديوني | دفتر ديون المحلات أوفلاين</title>
+  <meta name="description" content="تطبيق ديوني لإدارة ديون الزبائن وحسابات المحلات والبقالات ونقط الشحن أوفلاين بدون إنترنت، مع تذكير واتساب وكشوف حساب PDF." />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --accent: #38bdf8;
+      --whatsapp: #25d366;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 1080px;
+      margin: auto;
+    }
+
+    /* Header / Hero */
+    header {
+      padding: 60px 0 50px;
+      text-align: center;
+      background: radial-gradient(circle at top, #1e3a5f 0%, #0f172a 70%);
+      border-bottom: 1px solid #334155;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      margin-bottom: 14px;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 28px;
+      font-size: 1.08rem;
+    }
+
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 1rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
+    }
+
+    .btn-download {
+      background: var(--primary);
+      color: #052e16;
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #052e16;
+    }
+
+    /* Sections */
+    section {
+      padding: 55px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.7rem;
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 35px;
+      font-size: 0.98rem;
+    }
+
+    /* Features Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .card .icon {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Video Section */
+    .video-box {
+      max-width: 720px;
+      margin: auto;
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .video-box video {
+      width: 100%;
+      max-height: 460px;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    .video-note {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    /* Screenshots Gallery */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .shot {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .shot img {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #0f172a;
+    }
+
+    .shot p {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Contact Form */
+    .contact-card {
+      max-width: 600px;
+      margin: auto;
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 26px;
+    }
+
+    .contact-card label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .contact-card input,
+    .contact-card textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .contact-card button {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      justify-content: center;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 1.8rem; }
+      .shot img { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- القسم الرئيسي -->
+  <header>
+    <div class="container">
+      <div class="badge">يعمل أوفلاين بدون إنترنت • خفيف على الجوال</div>
+      <h1>تطبيق ديوني</h1>
+      <p>
+        وداعاً لضياع دفتر الديون وتراكم الحسابات! نظّم ديون الزبائن وحسابات محلك أو بقالتك أو نقطة الشحن بسهولة، مع كشوف حساب PDF وتذكير جاهز على واتساب بضغطة زر.
+      </p>
+      <div class="cta-group">
+        <a class="btn btn-download" href="https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk">
+          📥 تحميل التطبيق مباشرة (APK)
+        </a>
+        <a class="btn btn-whatsapp" href="https://wa.me/972598772126" target="_blank" rel="noopener">
+          💬 تواصل معنا على واتساب
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- المميزات -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">ليش تختار تطبيق ديوني؟</h2>
+      <p class="section-sub">مصمم خصيصاً لأصحاب المحلات والبقالات ونقط شحن الجوالات وبسط الدخان</p>
+      <div class="grid">
+        <div class="card">
+          <div class="icon">📴</div>
+          <h3>يعمل أوفلاين 100%</h3>
+          <p>لا تحتاج إنترنت أبداً لتسجيل الديون أو الدفعات أو مراجعة حسابات زبائنك في أي وقت.</p>
+        </div>
+        <div class="card">
+          <div class="icon">💬</div>
+          <h3>تذكير واتساب بضغطة زر</h3>
+          <p>أرسل رسالة تذكير جاهزة ومرتبة للزبون بالمبلغ المتبقي عليه بدون إحراج أو كتابة يدوية.</p>
+        </div>
+        <div class="card">
+          <div class="icon">📄</div>
+          <h3>كشوف حساب PDF</h3>
+          <p>استخرج كشف حساب مفصل لكل زبون أو تقرير دوري وشاركه مباشرة مع الزبون.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🔒</div>
+          <h3>حماية برمز سري PIN</h3>
+          <p>بيانات زبائنك محفوظة بأمان على جوالك نفسه ومحمية برمز سري، ولو اتفرمت الجوال تتواصل مع الإدارة لاسترجاعها.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- فيديو الشرح -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">فيديو شرح سريع</h2>
+      <p class="section-sub">شاهد كيف يعمل تطبيق ديوني خلال ثوانٍ</p>
+      <div class="video-box">
+        <!-- ارفع فيديو الشرح في مجلد media باسم demo.mp4 -->
+        <video controls poster="screenshots/cover.jpg">
+          <source src="media/demo.mp4" type="video/mp4" />
+          متصفحك لا يدعم تشغيل الفيديو مباشرة.
+        </video>
+        <p class="video-note">ضع فيديو الشرح داخل المستودع في المسار <code>media/demo.mp4</code> ليظهر هنا تلقائياً.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- صور من داخل التطبيق -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">صور من داخل التطبيق</h2>
+      <p class="section-sub">واجهة بسيطة وسريعة تناسب جميع الجوالات</p>
+      <div class="gallery">
+        <div class="shot">
+          <img src="screenshots/screen1.png" alt="الشاشة الرئيسية لتطبيق ديوني" />
+          <p>الشاشة الرئيسية وإجمالي الديون</p>
+        </div>
+        <div class="shot">
+          <img src="screenshots/screen2.png" alt="كشف حساب الزبون" />
+          <p>كشف حساب الزبون والدفعات</p>
+        </div>
+        <div class="shot">
+          <img src="screenshots/screen3.png" alt="الآلة الحاسبة والتقارير" />
+          <p>التقارير وإرسال التذكيرات</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- نموذج إرسال رسالة مباشرة للواتساب -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">أرسل لنا رسالة مباشرة</h2>
+      <p class="section-sub">للاستفسارات، الدعم الفني، أو استرجاع البيانات بعد فرمتة الجوال</p>
+      <div class="contact-card">
+        <form onsubmit="sendToWhatsApp(event)">
+          <label for="name">اسمك أو اسم المحل</label>
+          <input type="text" id="name" placeholder="مثال: بقالة الأمل" required />
+
+          <label for="message">رسالتك</label>
+          <textarea id="message" rows="4" placeholder="اكتب استفسارك هنا..." required></textarea>
+
+          <button type="submit" class="btn btn-whatsapp">
+            📩 إرسال الرسالة عبر واتساب
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      © 2026 تطبيق ديوني — جميع الحقوق محفوظة
+    </div>
+  </footer>
+
+  <script>
+    function sendToWhatsApp(e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const msg = document.getElementById("message").value.trim();
+      const text = `مرحباً إدارة تطبيق ديوني،%0Aالاسم/المحل: ${encodeURIComponent(name)}%0Aالرسالة: ${encodeURIComponent(msg)}`;
+      window.open(`https://wa.me/972598772126?text=${text}`, "_blank");
+    }
+  </script>
+
+</body>
+</html>
