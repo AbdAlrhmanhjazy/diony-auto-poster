@@ -2,6 +2,7 @@ import json
 import os
 import random
 import re
+import time
 import traceback
 from PIL import Image, ImageDraw
 import requests
@@ -155,13 +156,20 @@ def upload_photo(img_path, caption):
     r.raise_for_status()
     post_id = r.json().get("post_id") or r.json().get("id")
 
+    comment_status = "لم تتم المحاولة"
     if post_id:
-        requests.post(
+        time.sleep(5)
+        cr = requests.post(
             f"{GRAPH_URL}/{post_id}/comments",
             data={"access_token": FB_ACCESS_TOKEN, "message": FIRST_COMMENT_TEXT},
             timeout=30,
         )
-    return post_id
+        if cr.status_code == 200:
+            comment_status = "✅ تم إضافة التعليق الأول بنجاح"
+        else:
+            comment_status = f"❌ فشل التعليق ({cr.status_code}): {cr.text}"
+
+    return post_id, comment_status
 
 
 def main():
@@ -169,11 +177,12 @@ def main():
         tpl = random.choice(TEMPLATES)
         content = generate_post_content(tpl)
         img_path = create_image(tpl, "post_img.png")
-        post_id = upload_photo(img_path, content["caption"])
+        post_id, comment_status = upload_photo(img_path, content["caption"])
         send_telegram(
             f"✅ تم نشر صورة جديدة على صفحة «تطبيق ديوني»\n"
             f"🎨 القالب: {tpl['name']}\n"
             f"🆔 ID: {post_id}\n"
+            f"💬 التعليق: {comment_status}\n"
             f"🔗 https://www.facebook.com/{post_id}"
         )
     except Exception as e:
