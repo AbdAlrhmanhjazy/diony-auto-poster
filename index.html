@@ -13,6 +13,8 @@
       --primary: #10b981;
       --primary-hover: #059669;
       --accent: #34d399;
+      --whatsapp: #25d366;
+      --whatsapp-hover: #1ebe57;
       --text: #f3f4f6;
       --muted: #9ca3af;
     }
@@ -113,7 +115,7 @@
     }
 
     .hero p {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto 28px;
       color: var(--muted);
       font-size: 1.08rem;
@@ -131,7 +133,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 26px;
+      padding: 13px 24px;
       border-radius: 12px;
       font-weight: 700;
       font-size: 1rem;
@@ -147,6 +149,29 @@
 
     .btn-primary:hover {
       background: var(--primary-hover);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn-iphone {
+      background: #1f2937;
+      border-color: #4b5563;
+      color: #f9fafb;
+    }
+
+    .btn-iphone:hover {
+      background: #374151;
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #062218;
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-hover);
       color: #fff;
       transform: translateY(-2px);
     }
@@ -283,28 +308,18 @@
       display: block;
     }
 
-    .video-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-      text-align: center;
-      padding: 20px;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-    }
-
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
       background: #0b1210;
-      padding: 30px 0;
+      padding: 34px 0;
       text-align: center;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.95rem;
+    }
+
+    footer .footer-wa {
+      margin-top: 14px;
     }
   </style>
 </head>
@@ -318,6 +333,7 @@
         <a href="#features-shots">الميزات والصور</a>
         <a href="#videos">فيديوهات الشرح</a>
         <a href="#download">تحميل</a>
+        <a href="https://wa.me/970598772126" target="_blank" rel="noopener">تواصل واتساب</a>
       </nav>
     </div>
   </header>
@@ -325,16 +341,22 @@
   <!-- الواجهة الرئيسية -->
   <section class="hero">
     <div class="container">
-      <div class="badge">إصدار v3.8 • يعمل بدون إنترنت 100%</div>
+      <div class="badge">إصدار v3.8 • يعمل بدون إنترنت بالكامل</div>
       <h1>وداعاً لدفاتر الورق، نظّم حسابات محلك مع <span>تطبيق ديوني</span></h1>
       <p>
         كل ما تحتاجه لإدارة ديون الزبائن ومستحقات التجار (الموردين)، وإصدار كشوفات PDF احترافية،
-        مع قفل حماية PIN، ونسخ احتياطي على Google Drive وملفات JSON.
+        وإرسال التذكيرات والرسائل بضغطة زر مع قفل حماية PIN ونسخ احتياطي على Google Drive وملفات JSON.
       </p>
 
       <div class="cta-group" id="download">
         <a class="btn btn-primary" href="https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk">
-          ⬇ تحميل تطبيق ديوني (APK)
+          ⬇ تحميل للأندرويد (APK)
+        </a>
+        <a class="btn btn-iphone" href="https://wa.me/970598772126?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B1%D8%A7%D8%A8%D8%B7%20%D8%AA%D8%B4%D8%BA%D9%8A%D9%84%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AF%D9%8A%D9%88%D9%86%D9%8A%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%A2%D9%8A%D9%81%D9%88%D9%86" target="_blank" rel="noopener">
+          🍎 تحميل / تشغيل للآيفون
+        </a>
+        <a class="btn btn-whatsapp" href="https://wa.me/970598772126" target="_blank" rel="noopener">
+          💬 تواصل عبر واتساب
         </a>
         <a class="btn btn-outline" href="#videos">
           ▶ مشاهدة فيديوهات الشرح
@@ -348,7 +370,7 @@
     <div class="container">
       <div class="section-title">
         <h2>كل ميزات التطبيق مع صورها الحقيقية</h2>
-        <p>شاهد كل ميزة فوق صورتها المباشرة من داخل تطبيق ديوني</p>
+        <p>شاهد كل ميزة فوق صورتها المباشرة من داخل تطبيق ديوني — يبعت تذكيرات بضغطة زر ويعمل بدون إنترنت بالكامل</p>
       </div>
 
       <div class="showcase-grid">
@@ -362,7 +384,7 @@
               <li>إجمالي مستحقات التجار (عليك)</li>
               <li>ديون اليوم للزبائن بشكل مستقل</li>
               <li>الرصيد الصافي للمحل</li>
-              <li>زر كشف شامل PDF وزر رسائل جماعية</li>
+              <li>زر كشف شامل PDF وزر رسائل جماعية بضغطة زر</li>
               <li>سجل آخر الحركات بالتاريخ والوقت</li>
               <li>زر العين لإخفاء الأرقام وزر (+) عائم</li>
             </ul>
@@ -380,7 +402,7 @@
               <li>جدول مقارن يجمع الزبائن والتجار معاً</li>
               <li>الزبائن (عليهم دين) والتجار (مستحقات)</li>
               <li>إظهار اسم المحل وتاريخ التقرير</li>
-              <li>زر حفظ PDF وزر مشاركة PDF مباشرة</li>
+              <li>زر حفظ PDF وزر مشاركة PDF بضغطة زر</li>
             </ul>
           </div>
           <div class="card-image">
@@ -396,7 +418,7 @@
               <li>عرض ديون اليوم للزبائن مع الإجمالي</li>
               <li>عرض ديون / فواتير اليوم للتجار</li>
               <li>تفاصيل الاسم، البيان، والمبلغ</li>
-              <li>حفظ ومشاركة الكشف بصيغة PDF</li>
+              <li>حفظ ومشاركة الكشف بضغطة زر</li>
             </ul>
           </div>
           <div class="card-image">
@@ -412,7 +434,7 @@
               <li>عرض دفعات اليوم للزبائن مع الإجمالي</li>
               <li>عرض دفعات ومرتجعات اليوم للتجار</li>
               <li>إظهار الإجماليات بوضوح لكل قسم</li>
-              <li>حفظ ومشاركة فورية بصيغة PDF</li>
+              <li>حفظ ومشاركة فورية بضغطة زر</li>
             </ul>
           </div>
           <div class="card-image">
@@ -554,13 +576,16 @@
           </div>
         </div>
 
-        <!-- الفيديو الثالث (جاهز أول ما تبعته) -->
+        <!-- الفيديو الثالث -->
         <div class="video-card">
-          <h3>الجزء الثالث — قريباً</h3>
+          <h3>الجزء الثالث — شرح التطبيق</h3>
           <div class="video-frame">
-            <div class="video-placeholder">
-              سيتم إضافة الفيديو الثالث هنا فور جاهزيته
-            </div>
+            <iframe
+              src="https://www.youtube.com/embed/AofjFpY7Pkc"
+              title="فيديو شرح تطبيق ديوني - الجزء الثالث"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
           </div>
         </div>
       </div>
@@ -571,8 +596,13 @@
   <footer>
     <div class="container">
       <p>
-        جميع الحقوق محفوظة © 2026 <strong>تطبيق ديوني</strong> • تطوير عبد الرحمن حجازي
+        جميع الحقوق محفوظة © 2026 <strong>تطبيق ديوني</strong> • تطوير <strong>المهندس عبد الرحمن حجازي</strong>
       </p>
+      <div class="footer-wa">
+        <a class="btn btn-whatsapp" href="https://wa.me/970598772126" target="_blank" rel="noopener">
+          💬 تواصل مع المهندس عبد الرحمن عبر واتساب
+        </a>
+      </div>
     </div>
   </footer>
 
