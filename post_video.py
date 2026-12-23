@@ -3,6 +3,7 @@ import json
 import os
 import random
 import re
+import time
 import traceback
 import PIL.Image
 
@@ -273,13 +274,20 @@ def upload_to_facebook(video_path, caption):
     r.raise_for_status()
     video_id = r.json().get("id")
 
+    comment_status = "لم تتم المحاولة"
     if video_id:
-        requests.post(
+        time.sleep(10)
+        cr = requests.post(
             f"{GRAPH_URL}/{video_id}/comments",
             data={"access_token": FB_ACCESS_TOKEN, "message": FIRST_COMMENT_TEXT},
             timeout=30,
         )
-    return video_id
+        if cr.status_code == 200:
+            comment_status = "✅ تم إضافة التعليق الأول بنجاح"
+        else:
+            comment_status = f"❌ فشل التعليق ({cr.status_code}): {cr.text}"
+
+    return video_id, comment_status
 
 
 def main():
@@ -288,10 +296,11 @@ def main():
         asyncio.run(make_voiceover(script["voiceover"], "voice.mp3"))
         bg_paths = download_stock_clips(count=3)
         build_video(bg_paths, "voice.mp3", "final_video.mp4")
-        video_id = upload_to_facebook("final_video.mp4", script["caption"])
+        video_id, comment_status = upload_to_facebook("final_video.mp4", script["caption"])
         send_telegram(
             f"✅ تم نشر فيديو جديد على صفحة «تطبيق ديوني»\n"
             f"🆔 ID: {video_id}\n"
+            f"💬 التعليق: {comment_status}\n"
             f"🔗 https://www.facebook.com/{video_id}"
         )
     except Exception as e:
