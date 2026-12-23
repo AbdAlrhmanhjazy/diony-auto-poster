@@ -15,10 +15,13 @@ TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
 
+WEBSITE_URL = "https://abdalrhmanhjazy.github.io/Daftre/"
 DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
 WHATSAPP_URL = "https://wa.me/972598772126"
 
 FIRST_COMMENT_TEXT = (
+    "🌐 صفحة تطبيق ديوني (الشرح بالفيديو + الصور + كل الميزات):\n"
+    f"{WEBSITE_URL}\n\n"
     "📥 رابط تحميل تطبيق ديوني مباشرة:\n"
     f"{DOWNLOAD_URL}\n\n"
     "💬 للتواصل مع الإدارة أو الاستفسار (واسترجاع البيانات عند فرمتة الجوال) على واتساب:\n"
@@ -159,15 +162,18 @@ def upload_photo(img_path, caption):
     comment_status = "لم تتم المحاولة"
     if post_id:
         time.sleep(5)
-        cr = requests.post(
-            f"{GRAPH_URL}/{post_id}/comments",
-            data={"access_token": FB_ACCESS_TOKEN, "message": FIRST_COMMENT_TEXT},
-            timeout=30,
-        )
-        if cr.status_code == 200:
-            comment_status = "✅ تم إضافة التعليق الأول بنجاح"
-        else:
-            comment_status = f"❌ فشل التعليق ({cr.status_code}): {cr.text}"
+        try:
+            cr = requests.post(
+                f"{GRAPH_URL}/{post_id}/comments",
+                data={"access_token": FB_ACCESS_TOKEN, "message": FIRST_COMMENT_TEXT},
+                timeout=30,
+            )
+            if cr.status_code == 200:
+                comment_status = "✅ تم إضافة التعليق الأول بنجاح"
+            else:
+                comment_status = f"❌ فشل التعليق ({cr.status_code}): {cr.text}"
+        except Exception as e:
+            comment_status = f"❌ خطأ أثناء إضافة التعليق: {e}"
 
     return post_id, comment_status
 
