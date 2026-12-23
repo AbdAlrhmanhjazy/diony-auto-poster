@@ -15,8 +15,6 @@
       --accent: #34d399;
       --text: #f3f4f6;
       --muted: #9ca3af;
-      --danger: #ef4444;
-      --warning: #f59e0b;
     }
 
     * {
@@ -53,7 +51,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(15, 23, 21, 0.9);
+      background: rgba(15, 23, 21, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -68,9 +66,6 @@
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       font-size: 1.3rem;
       font-weight: 800;
       color: var(--accent);
@@ -168,34 +163,7 @@
       transform: translateY(-2px);
     }
 
-    /* Quick stats */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 14px;
-      margin-top: 45px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      text-align: center;
-    }
-
-    .stat-card strong {
-      display: block;
-      font-size: 1.5rem;
-      color: var(--accent);
-    }
-
-    .stat-card span {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    /* Section header */
+    /* Section */
     section {
       padding: 64px 0;
     }
@@ -216,93 +184,87 @@
       font-size: 1rem;
     }
 
-    /* Features Grid */
-    .features-grid {
+    /* Feature + Screenshot Cards */
+    .showcase-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
     }
 
-    .feature-box {
+    .showcase-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    .feature-box:hover {
+    .showcase-card:hover {
+      transform: translateY(-4px);
       border-color: var(--primary);
-      transform: translateY(-3px);
     }
 
-    .feature-box h3 {
+    .card-features h3 {
       color: var(--accent);
-      font-size: 1.15rem;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
+      font-size: 1.12rem;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
     }
 
-    .feature-box ul {
+    .card-features ul {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      font-size: 0.95rem;
+      gap: 6px;
+      font-size: 0.92rem;
       color: #e5e7eb;
     }
 
-    .feature-box ul li::before {
+    .card-features ul li::before {
       content: "✓ ";
       color: var(--primary);
       font-weight: 800;
       margin-left: 4px;
     }
 
-    /* Screenshots Gallery */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 18px;
-    }
-
-    .shot-card {
-      background: var(--surface);
+    .card-image {
+      margin-top: auto;
+      background: #0b110f;
+      border-radius: 14px;
+      padding: 8px;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px;
-      text-align: center;
-      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    .shot-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--primary);
-    }
-
-    .shot-card img {
+    .card-image img {
       width: 100%;
       height: auto;
-      border-radius: 12px;
+      border-radius: 10px;
       display: block;
     }
 
-    .shot-card figcaption {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      color: #e5e7eb;
-      font-weight: 600;
+    /* Videos Grid */
+    .videos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
     }
 
-    /* Video Section */
-    .video-wrap {
-      max-width: 900px;
-      margin: 0 auto;
+    .video-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px;
+    }
+
+    .video-card h3 {
+      color: var(--accent);
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      text-align: center;
     }
 
     .video-frame {
@@ -314,19 +276,25 @@
       overflow: hidden;
     }
 
-    .video-frame iframe,
-    .video-frame video {
+    .video-frame iframe {
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
     }
 
-    .video-note {
-      margin-top: 12px;
-      text-align: center;
-      font-size: 0.9rem;
+    .video-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 20px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
     }
 
     /* Footer */
@@ -338,11 +306,6 @@
       color: var(--muted);
       font-size: 0.92rem;
     }
-
-    footer a {
-      color: var(--accent);
-      font-weight: 600;
-    }
   </style>
 </head>
 <body>
@@ -352,9 +315,8 @@
     <div class="container nav">
       <div class="brand">تطبيق ديوني</div>
       <nav class="nav-links">
-        <a href="#features">الميزات (30)</a>
-        <a href="#screenshots">صور التطبيق</a>
-        <a href="#video">فيديو الشرح</a>
+        <a href="#features-shots">الميزات والصور</a>
+        <a href="#videos">فيديوهات الشرح</a>
         <a href="#download">تحميل</a>
       </nav>
     </div>
@@ -366,205 +328,241 @@
       <div class="badge">إصدار v3.8 • يعمل بدون إنترنت 100%</div>
       <h1>وداعاً لدفاتر الورق، نظّم حسابات محلك مع <span>تطبيق ديوني</span></h1>
       <p>
-        التطبيق المتكامل لأصحاب المحلات التجارية لإدارة ديون الزبائن ومستحقات التجار (الموردين)،
-        وإصدار كشوفات PDF فورية، وإرسال تذكيرات واتساب بضغطة زر مع رقم محفظة جوال باي.
+        كل ما تحتاجه لإدارة ديون الزبائن ومستحقات التجار (الموردين)، وإصدار كشوفات PDF احترافية،
+        مع قفل حماية PIN، ونسخ احتياطي على Google Drive وملفات JSON.
       </p>
 
       <div class="cta-group" id="download">
         <a class="btn btn-primary" href="https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk">
           ⬇ تحميل تطبيق ديوني (APK)
         </a>
-        <a class="btn btn-outline" href="#video">
-          ▶ مشاهدة شرح التطبيق
+        <a class="btn btn-outline" href="#videos">
+          ▶ مشاهدة فيديوهات الشرح
         </a>
       </div>
+    </div>
+  </section>
 
-      <div class="stats">
-        <div class="stat-card">
-          <strong>30+</strong>
-          <span>ميزة عملية متكاملة</span>
+  <!-- قسم الميزات فوق كل صورة -->
+  <section id="features-shots">
+    <div class="container">
+      <div class="section-title">
+        <h2>كل ميزات التطبيق مع صورها الحقيقية</h2>
+        <p>شاهد كل ميزة فوق صورتها المباشرة من داخل تطبيق ديوني</p>
+      </div>
+
+      <div class="showcase-grid">
+
+        <!-- 1. التقارير والملخص العام -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>التقارير والملخص العام</h3>
+            <ul>
+              <li>إجمالي ديون الزبائن (لك)</li>
+              <li>إجمالي مستحقات التجار (عليك)</li>
+              <li>ديون اليوم للزبائن بشكل مستقل</li>
+              <li>الرصيد الصافي للمحل</li>
+              <li>زر كشف شامل PDF وزر رسائل جماعية</li>
+              <li>سجل آخر الحركات بالتاريخ والوقت</li>
+              <li>زر العين لإخفاء الأرقام وزر (+) عائم</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_13_2026-12-22_09-18-15.jpg" alt="التقارير والملخص العام" loading="lazy" />
+          </div>
         </div>
-        <div class="stat-card">
-          <strong>أوفلاين</strong>
-          <span>يعمل بدون الحاجة للإنترنت</span>
+
+        <!-- 2. ملخص الأرصدة النشطة PDF -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>ملخص الأرصدة النشطة (PDF)</h3>
+            <ul>
+              <li>جدول مقارن يجمع الزبائن والتجار معاً</li>
+              <li>الزبائن (عليهم دين) والتجار (مستحقات)</li>
+              <li>إظهار اسم المحل وتاريخ التقرير</li>
+              <li>زر حفظ PDF وزر مشاركة PDF مباشرة</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_9_2026-12-22_09-18-15.jpg" alt="ملخص الأرصدة النشطة PDF" loading="lazy" />
+          </div>
         </div>
-        <div class="stat-card">
-          <strong>PDF</strong>
-          <span>كشوفات حساب جاهزة للمشاركة</span>
+
+        <!-- 3. كشف ديون اليوم PDF -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>كشف ديون اليوم (PDF)</h3>
+            <ul>
+              <li>عرض ديون اليوم للزبائن مع الإجمالي</li>
+              <li>عرض ديون / فواتير اليوم للتجار</li>
+              <li>تفاصيل الاسم، البيان، والمبلغ</li>
+              <li>حفظ ومشاركة الكشف بصيغة PDF</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_15_2026-12-22_09-18-15.jpg" alt="كشف ديون اليوم PDF" loading="lazy" />
+          </div>
         </div>
-        <div class="stat-card">
-          <strong>آمن</strong>
-          <span>قفل PIN + نسخ احتياطي</span>
+
+        <!-- 4. كشف دفعات اليوم PDF -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>كشف دفعات اليوم (PDF)</h3>
+            <ul>
+              <li>عرض دفعات اليوم للزبائن مع الإجمالي</li>
+              <li>عرض دفعات ومرتجعات اليوم للتجار</li>
+              <li>إظهار الإجماليات بوضوح لكل قسم</li>
+              <li>حفظ ومشاركة فورية بصيغة PDF</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_16_2026-12-22_09-18-15.jpg" alt="كشف دفعات اليوم PDF" loading="lazy" />
+          </div>
         </div>
+
+        <!-- 5. فصل الزبائن والتجار -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>فصل كامل بين الزبائن والتجار</h3>
+            <ul>
+              <li>إضافة زبون (مدين) — لك عنده مبلغ</li>
+              <li>إضافة تاجر (مورد) — عليك له مبلغ</li>
+              <li>واجهة اختيار سريعة وواضحة</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_10_2026-12-22_09-18-15.jpg" alt="إضافة زبون أو تاجر" loading="lazy" />
+          </div>
+        </div>
+
+        <!-- 6. إضافة زبون -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>إضافة زبون (مدين)</h3>
+            <ul>
+              <li>استيراد مباشر من جهات الاتصال</li>
+              <li>إدخال الاسم الكامل ورقم الجوال</li>
+              <li>تحديد موعد السداد المتوقع للتنبيهات</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_11_2026-12-22_09-18-15.jpg" alt="إضافة زبون" loading="lazy" />
+          </div>
+        </div>
+
+        <!-- 7. إضافة تاجر -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>إضافة تاجر (مورد)</h3>
+            <ul>
+              <li>استيراد مباشر من جهات الاتصال</li>
+              <li>إدخال الاسم الكامل ورقم الجوال</li>
+              <li>تحديد موعد السداد المتوقع للتنبيهات</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_11_2026-12-22_09-18-15.jpg" alt="إضافة تاجر" loading="lazy" />
+          </div>
+        </div>
+
+        <!-- 8. الألوان التفاعلية والمظهر -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>الألوان التفاعلية للتطبيق</h3>
+            <ul>
+              <li>4 مظاهر للواجهة: زمردي، ملكي، بنفسجي، نهاري</li>
+              <li>تخصيص ألوان الديون والدفعات:</li>
+              <li>أحمر/أخضر • برتقالي/سماوي • وردي/فيروزي</li>
+              <li>تخصيص اسم المحل وعملة الحسابات</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_12_2026-12-22_09-18-15.jpg" alt="الألوان التفاعلية للتطبيق" loading="lazy" />
+          </div>
+        </div>
+
+        <!-- 9. بيانات المحل وجوال باي -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>إعدادات المحل والأمان</h3>
+            <ul>
+              <li>تخصيص اسم المحل للكشوفات والرسائل</li>
+              <li>اختيار عملة الحسابات (مثل الشيكل ₪)</li>
+              <li>إضافة صورة شعار المحل (اختياري)</li>
+              <li>رقم محفظة جوال باي (Jawwal Pay) للتحويل</li>
+              <li>كلمة سر التطبيق + إغلاق السنة والأرشيف</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_17_2026-12-22_09-18-15.jpg" alt="إعدادات المحل وجوال باي" loading="lazy" />
+          </div>
+        </div>
+
+        <!-- 10. النسخ الاحتياطي والمزامنة -->
+        <div class="showcase-card">
+          <div class="card-features">
+            <h3>النسخ الاحتياطي ومزامنة الأجهزة</h3>
+            <ul>
+              <li>حفظ نسخة احتياطية على Google Drive ومشاركتها</li>
+              <li>حفظ نسخة احتياطية على الجهاز كملف JSON</li>
+              <li>استعادة نسخة احتياطية من ملف أو Drive</li>
+              <li>إغلاق السنة واستعراض الأرشيف</li>
+              <li>عرض رقم الجهاز وإصدار التطبيق (v3.8)</li>
+            </ul>
+          </div>
+          <div class="card-image">
+            <img src="screenshots/photo_18_2026-12-22_09-18-15.jpg" alt="النسخ الاحتياطي وGoogle Drive" loading="lazy" />
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
 
-  <!-- قسم الـ 30 ميزة -->
-  <section id="features">
+  <!-- قسم فيديوهات الشرح -->
+  <section id="videos">
     <div class="container">
       <div class="section-title">
-        <h2>30 ميزة متكاملة لإدارة محلك باحترافية</h2>
-        <p>كل ما تحتاجه لتنظيم ديون الزبائن ومستحقات التجار في مكان واحد</p>
+        <h2>فيديوهات شرح تطبيق ديوني</h2>
+        <p>شاهد الشرح العملي خطوة بخطوة مباشرة من داخل الصفحة</p>
       </div>
 
-      <div class="features-grid">
-        <!-- 1. الزبائن والتجار -->
-        <div class="feature-box">
-          <h3>إدارة الزبائن والتجار</h3>
-          <ul>
-            <li>إضافة زبون (مدين) — لك عنده مبلغ</li>
-            <li>إضافة تاجر (مورد) — عليك له مبلغ</li>
-            <li>استيراد الاسم والرقم مباشرة من جهات الاتصال</li>
-            <li>تحديد موعد السداد المتوقع للتنبيهات</li>
-            <li>زر (+) عائم للإضافة السريعة من أي شاشة</li>
-          </ul>
+      <div class="videos-grid">
+        <!-- الفيديو الأول -->
+        <div class="video-card">
+          <h3>الجزء الأول — شرح التطبيق</h3>
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube.com/embed/am1mkkldVFY"
+              title="فيديو شرح تطبيق ديوني - الجزء الأول"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
         </div>
 
-        <!-- 2. التقارير وكشوفات الحساب -->
-        <div class="feature-box">
-          <h3>التقارير وكشوفات الحساب</h3>
-          <ul>
-            <li>ملخص مالي شامل (لك / عليك / الرصيد الصافي)</li>
-            <li>عرض إجمالي ديون اليوم للزبائن بشكل مستقل</li>
-            <li>سجل آخر الحركات بالتاريخ والوقت الدقيق</li>
-            <li>كشف حساب تفصيلي يومي (زبائن وتجار)</li>
-            <li>كشف دفعات ومرتجعات اليوم مع الإجماليات</li>
-            <li>ملخص الأرصدة النشطة في جدول واحد مقارن</li>
-            <li>حفظ ومشاركة الكشوفات بصيغة PDF</li>
-            <li>ميزة الرسائل الجماعية للتذكير بالديون</li>
-          </ul>
+        <!-- الفيديو الثاني -->
+        <div class="video-card">
+          <h3>الجزء الثاني — شرح التطبيق</h3>
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube.com/embed/7O9_DG-uS0k"
+              title="فيديو شرح تطبيق ديوني - الجزء الثاني"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
         </div>
 
-        <!-- 3. التخصيص والهوية البصرية -->
-        <div class="feature-box">
-          <h3>التخصيص والهوية البصرية</h3>
-          <ul>
-            <li>4 مظاهر للواجهة: زمردي، ملكي، بنفسجي، نهاري</li>
-            <li>تخصيص ألوان الديون والدفعات (3 أنماط ألوان)</li>
-            <li>تخصيص اسم المحل ليظهر في الكشوفات والرسائل</li>
-            <li>إضافة شعار المحل (Logo) لكشوفات الحساب</li>
-            <li>تحديد عملة الحسابات (مثل الشيكل ₪)</li>
-            <li>إضافة رقم محفظة جوال باي (Jawwal Pay) للتحويل</li>
-            <li>شريط سفلي منظم: الرئيسية، الزبائن، التقارير، الإعدادات</li>
-          </ul>
+        <!-- الفيديو الثالث (جاهز أول ما تبعته) -->
+        <div class="video-card">
+          <h3>الجزء الثالث — قريباً</h3>
+          <div class="video-frame">
+            <div class="video-placeholder">
+              سيتم إضافة الفيديو الثالث هنا فور جاهزيته
+            </div>
+          </div>
         </div>
-
-        <!-- 4. الأمان والنسخ الاحتياطي -->
-        <div class="feature-box">
-          <h3>الأمان والنسخ الاحتياطي</h3>
-          <ul>
-            <li>قفل التطبيق بكلمة سر (PIN) لحماية الخصوصية</li>
-            <li>زر العين في الأعلى لإخفاء/إظهار الأرقام أمام الزبائن</li>
-            <li>إغلاق السنة واستعراض الأرشيف مع عداد المؤرشف</li>
-            <li>حفظ نسخة احتياطية ومشاركتها على Google Drive</li>
-            <li>حفظ نسخة احتياطية محلياً على الجهاز بصيغة JSON</li>
-            <li>استعادة نسخة احتياطية من ملف أو Google Drive</li>
-            <li>تذكيرات واتساب بضغطة زر مع تفاصيل المبلغ</li>
-            <li>يعمل 100% أوفلاين بدون إنترنت</li>
-            <li>تخزين محلي آمن وخالي من الإعلانات المزعجة</li>
-            <li>عرض رقم الجهاز وإصدار التطبيق (v3.8)</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- قسم معرض صور التطبيق -->
-  <section id="screenshots">
-    <div class="container">
-      <div class="section-title">
-        <h2>جولة داخل تطبيق ديوني</h2>
-        <p>صور حقيقية من واجهات التطبيق وتقاريره وكشوفات PDF</p>
-      </div>
-
-      <div class="gallery-grid">
-        <figure class="shot-card">
-          <img src="media/screen-reports.jpg" alt="التقارير والملخص العام" loading="lazy" />
-          <figcaption>التقارير والملخص العام</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-pdf-active.jpg" alt="ملخص الأرصدة النشطة PDF" loading="lazy" />
-          <figcaption>ملخص الأرصدة النشطة (PDF)</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-pdf-daily.jpg" alt="كشف ديون اليوم PDF" loading="lazy" />
-          <figcaption>كشف ديون اليوم (PDF)</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-pdf-payments.jpg" alt="كشف دفعات اليوم PDF" loading="lazy" />
-          <figcaption>كشف دفعات اليوم (PDF)</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-settings-colors.jpg" alt="الألوان التفاعلية للتطبيق" loading="lazy" />
-          <figcaption>تخصيص الألوان والمظهر</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-settings-shop.jpg" alt="إعدادات المحل ومحفظة جوال باي" loading="lazy" />
-          <figcaption>بيانات المحل ومحفظة جوال باي</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-backup.jpg" alt="النسخ الاحتياطي وGoogle Drive" loading="lazy" />
-          <figcaption>النسخ الاحتياطي وGoogle Drive</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-add-choice.jpg" alt="ماذا تريد أن تضيف؟" loading="lazy" />
-          <figcaption>فصل بين الزبائن والتجار</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-add-customer.jpg" alt="إضافة زبون" loading="lazy" />
-          <figcaption>إضافة زبون من جهات الاتصال</figcaption>
-        </figure>
-
-        <figure class="shot-card">
-          <img src="media/screen-add-supplier.jpg" alt="إضافة تاجر" loading="lazy" />
-          <figcaption>إضافة تاجر وموعد السداد</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- قسم فيديو الشرح -->
-  <section id="video">
-    <div class="container">
-      <div class="section-title">
-        <h2>فيديو شرح استخدام التطبيق</h2>
-        <p>شاهد خطوات إضافة الزبائن، تسجيل الديون والدفعات، وإصدار الكشوفات</p>
-      </div>
-
-      <div class="video-wrap">
-        <div class="video-frame">
-          <!--
-            إذا رفعت الفيديو على يوتيوب (الأفضل): استبدل VIDEO_ID بمعرّف الفيديو
-            مثال: https://www.youtube.com/embed/abc123XYZ
-          -->
-          <iframe
-            src="https://www.youtube.com/embed/VIDEO_ID"
-            title="فيديو شرح تطبيق ديوني"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-          </iframe>
-
-          <!--
-            وإذا رفعت الفيديو على GitHub Releases أو داخل media/demo.mp4:
-            احذف وسم <iframe> بالأعلى وأزل التعليق عن وسم <video> بالأسفل
-          <video controls preload="metadata">
-            <source src="media/demo.mp4" type="video/mp4" />
-            متصفحك لا يدعم تشغيل الفيديو.
-          </video>
-          -->
-        </div>
-        <p class="video-note">
-          في حال لم يظهر الفيديو، تأكد من وضع رابط فيديو اليوتيوب الصحيح مكان <code>VIDEO_ID</code>.
-        </p>
       </div>
     </div>
   </section>
@@ -573,8 +571,7 @@
   <footer>
     <div class="container">
       <p>
-        جميع الحقوق محفوظة © 2026 <strong>تطبيق ديوني</strong> •
-        تطوير عبد الرحمن حجازي
+        جميع الحقوق محفوظة © 2026 <strong>تطبيق ديوني</strong> • تطوير عبد الرحمن حجازي
       </p>
     </div>
   </footer>
