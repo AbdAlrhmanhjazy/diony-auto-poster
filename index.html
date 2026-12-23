@@ -15,6 +15,7 @@
       --accent: #34d399;
       --whatsapp: #25d366;
       --whatsapp-hover: #1ebe57;
+      --gold: #fbbf24;
       --text: #f3f4f6;
       --muted: #9ca3af;
     }
@@ -271,6 +272,77 @@
       display: block;
     }
 
+    /* Testimonials */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .review-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .stars {
+      color: var(--gold);
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+    }
+
+    .review-text {
+      color: #e5e7eb;
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+
+    .reviewer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .reviewer-info strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .reviewer-info span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
     /* Videos Grid */
     .videos-grid {
       display: grid;
@@ -331,6 +403,7 @@
       <div class="brand">تطبيق ديوني</div>
       <nav class="nav-links">
         <a href="#features-shots">الميزات والصور</a>
+        <a href="#reviews">آراء المستخدمين</a>
         <a href="#videos">فيديوهات الشرح</a>
         <a href="#download">تحميل</a>
         <a href="https://wa.me/972598772126" target="_blank" rel="noopener">تواصل واتساب</a>
@@ -537,6 +610,114 @@
           </div>
         </div>
 
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم آراء المستخدمين -->
+  <section id="reviews">
+    <div class="container">
+      <div class="section-title">
+        <h2>آراء أصحاب المحلات في تطبيق ديوني</h2>
+        <p>تجارب حقيقية من أصحاب بقالات، نقط شحن، ومحلات تجارية يعتمدون على التطبيق يومياً</p>
+      </div>
+
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+              "والله ريّحني من وجع راس الدفاتر الورقية. قبل كان يضيع عليّ مبالغ لأني أنسى أسجل أو الدفتر يتبلل، هلق كل شي مرتب وبشتغل بدون نت وبطلع كشف PDF للزبون بثانية."
+            </p>
+          </div>
+          <div class="reviewer">
+            <div class="avatar">أ</div>
+            <div class="reviewer-info">
+              <strong>أبو محمد النجار</strong>
+              <span>صاحب بقالة وسوبرماركت</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+              "أكثر ميزة عجبتني إنه بيفصل بين ديون الزبائن ومستحقات التجار. كنت دايماً أتلخبط بين اللي إلي واللي عليّ، هلق بضغطة زر بشوف الرصيد الصافي وآخر الحركات."
+            </p>
+          </div>
+          <div class="reviewer">
+            <div class="avatar">م</div>
+            <div class="reviewer-info">
+              <strong>محمود أبو شعر</strong>
+              <span>صاحب نقطة شحن جوالات</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+              "فكرة إرسال تذكير واتساب جاهز وفيه رقم محفظة جوال باي لحالها بتوفر علينا إحراج ومكالمات كثيرة. الزبون بيوصلّه كشف واضح وبيحوّل علطول."
+            </p>
+          </div>
+          <div class="reviewer">
+            <div class="avatar">خ</div>
+            <div class="reviewer-info">
+              <strong>خالد الغلبان</strong>
+              <span>تاجر خضروات وفواكه</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+              "التطبيق خفيف جداً على الجوال وما بيحتاج إنترنت، وكمان زر إخفاء الأرقام بالعين ممتاز عشان لو في زبون جنبي ما يشوف حسابات باقي المحل."
+            </p>
+          </div>
+          <div class="reviewer">
+            <div class="avatar">ي</div>
+            <div class="reviewer-info">
+              <strong>يوسف قديح</strong>
+              <span>صاحب بسطة دخان</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+              "الميزة اللي طمنتني فعلاً هي كلمة السر PIN والنسخ الاحتياطي على Google Drive. حتى لو صار للجوال أي شي بترجع حساباتي كاملة زي ما هي."
+            </p>
+          </div>
+          <div class="reviewer">
+            <div class="avatar">ع</div>
+            <div class="reviewer-info">
+              <strong>عمر شبير</strong>
+              <span>صاحب محل أدوات منزلية</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <div class="stars">★★★★★</div>
+            <p class="review-text">
+              "التصميم سهل وبسيط وأي حد بيقدر يستخدمه من أول دقيقة، وتقدر تغير الألوان وتحط اسم محلك على الكشوفات. شغل مرتب وخدمة متابعة ممتازة من المهندس عبد الرحمن."
+            </p>
+          </div>
+          <div class="reviewer">
+            <div class="avatar">س</div>
+            <div class="reviewer-info">
+              <strong>سامي عوكل</strong>
+              <span>صاحب محل ملابس وأحذية</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
