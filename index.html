@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تطبيق ديوني — النظام الأذكى لإدارة ديون المحلات والتجار</title>
+
+  <!-- SEO & Open Graph (لمعاينة فخمة عند مشاركة الرابط على واتساب وفيسبوك) -->
+  <meta name="description" content="تطبيق ديوني v3.8 لإدارة ديون الزبائن ومستحقات التجار بدون إنترنت، مع كشوفات PDF، وتذكيرات واتساب جاهزة مع رقم جوال باي، وحماية PIN ونسخ احتياطي Drive/JSON." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="تطبيق ديوني — النظام الأذكى لإدارة ديون المحلات والتجار" />
+  <meta property="og:description" content="وداعاً لدفاتر الورق! يعمل بدون إنترنت بالكامل، دفعة واحدة بدون اشتراكات، كشوفات PDF وتذكيرات واتساب بضغطة زر." />
+  <meta property="og:url" content="https://abdalrhmanhjazy.github.io/Daftre/" />
+  <meta property="og:image" content="https://abdalrhmanhjazy.github.io/Daftre/screenshots/screenshots/photo_13_2026-12-22_09-18-15.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="تطبيق ديوني v3.8 — إدارة ديون المحلات" />
+  <meta name="twitter:description" content="يعمل بدون إنترنت بالكامل مع كشوفات PDF وتذكيرات واتساب وحماية PIN." />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -56,44 +68,16 @@
       gap: 16px;
       flex-wrap: wrap;
     }
-    .brand {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--navy);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { font-size: 1.35rem; font-weight: 900; color: var(--navy); display: flex; align-items: center; gap: 10px; }
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, var(--primary), #10b981);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.25);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.25);
     }
-    .nav-links {
-      display: flex;
-      gap: 22px;
-      flex-wrap: wrap;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .nav-links { display: flex; gap: 22px; flex-wrap: wrap; font-size: 0.94rem; font-weight: 700; color: var(--muted); }
     .nav-links a:hover { color: var(--primary); }
-    .nav-cta {
-      background: var(--navy);
-      color: #fff;
-      padding: 8px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      transition: 0.2s;
-    }
+    .nav-cta { background: var(--navy); color: #fff; padding: 8px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; transition: 0.2s; }
     .nav-cta:hover { background: var(--primary); }
 
     /* Split Hero */
@@ -104,122 +88,41 @@
         radial-gradient(circle at 85% 10%, rgba(15, 23, 42, 0.06), transparent 45%);
       border-bottom: 1px solid var(--border);
     }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 44px;
-      align-items: center;
-    }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 44px; align-items: center; }
     @media (max-width: 960px) {
       .hero-grid { grid-template-columns: 1fr; text-align: center; }
       .hero-cta, .hero-mini-trust { justify-content: center; }
     }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid #a7f3d0;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      margin-bottom: 18px;
-    }
-    .hero h1 {
-      font-size: clamp(2.1rem, 4.4vw, 3.25rem);
-      font-weight: 900;
-      line-height: 1.28;
-      color: var(--navy);
-      margin-bottom: 18px;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--primary-soft); color: var(--primary); border: 1px solid #a7f3d0; padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.25rem); font-weight: 900; line-height: 1.28; color: var(--navy); margin-bottom: 18px; }
     .hero h1 span { color: var(--primary); }
-    .hero p.hero-sub {
-      color: var(--muted);
-      font-size: 1.08rem;
-      margin-bottom: 28px;
-      max-width: 580px;
-    }
+    .hero p.hero-sub { color: var(--muted); font-size: 1.08rem; margin-bottom: 28px; max-width: 580px; }
     @media (max-width: 960px) { .hero p.hero-sub { margin-left: auto; margin-right: auto; } }
 
     .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 24px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.98rem;
-      transition: 0.2s ease;
-      cursor: pointer;
-      border: 1px solid transparent;
-      font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: 12px; font-weight: 800; font-size: 0.98rem;
+      transition: 0.2s ease; cursor: pointer; border: 1px solid transparent; font-family: inherit;
     }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(5, 150, 105, 0.24);
-    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 10px 24px rgba(5, 150, 105, 0.24); }
     .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
-    .btn-navy {
-      background: var(--navy);
-      color: #fff;
-      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16);
-    }
+    .btn-navy { background: var(--navy); color: #fff; box-shadow: 0 10px 22px rgba(15, 23, 42, 0.16); }
     .btn-navy:hover { background: var(--navy-light); transform: translateY(-2px); }
-    .btn-light {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--navy);
-      box-shadow: var(--shadow-sm);
-    }
+    .btn-light { background: var(--surface); border-color: var(--border); color: var(--navy); box-shadow: var(--shadow-sm); }
     .btn-light:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
 
-    .hero-mini-trust {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .hero-mini-trust { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.88rem; font-weight: 700; color: var(--muted); }
     .hero-mini-trust span::before { content: "✓ "; color: var(--primary); font-weight: 900; }
 
     /* ========== PHONE DEMO ========== */
-    .phone-frame {
-      width: 100%;
-      max-width: 378px;
-      margin: 0 auto;
-      border-radius: 40px;
-      padding: 12px;
-      background: #0f172a;
-      box-shadow: var(--shadow-lg);
-    }
+    .phone-frame { width: 100%; max-width: 378px; margin: 0 auto; border-radius: 40px; padding: 12px; background: #0f172a; box-shadow: var(--shadow-lg); }
     .app-screen {
-      --a-bg: #0f1715;
-      --a-card: #182320;
-      --a-card2: #202f2b;
-      --a-border: #2a3e38;
-      --a-primary: #10b981;
-      --a-text: #f3f4f6;
-      --a-muted: #9ca3af;
-      --a-debt: #ef4444;
-      --a-pay: #10b981;
-      --a-supplier: #2563eb;
-
-      background: var(--a-bg);
-      color: var(--a-text);
-      border-radius: 30px;
-      overflow: hidden;
-      height: 645px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      font-size: 0.83rem;
-      text-align: right;
+      --a-bg: #0f1715; --a-card: #182320; --a-card2: #202f2b; --a-border: #2a3e38;
+      --a-primary: #10b981; --a-text: #f3f4f6; --a-muted: #9ca3af;
+      --a-debt: #ef4444; --a-pay: #10b981; --a-supplier: #2563eb;
+      background: var(--a-bg); color: var(--a-text); border-radius: 30px; overflow: hidden;
+      height: 645px; display: flex; flex-direction: column; position: relative; font-size: 0.83rem; text-align: right;
     }
     .app-screen.theme-royal { --a-bg: #0b1220; --a-card: #131e33; --a-card2: #1b2a47; --a-border: #25385c; --a-primary: #3b82f6; }
     .app-screen.theme-purple { --a-bg: #140f1f; --a-card: #1f1730; --a-card2: #2a2040; --a-border: #3a2b59; --a-primary: #a855f7; }
@@ -302,17 +205,8 @@
     .pdf-btn-close { background: var(--a-card2); color: var(--a-text); border: 1px solid var(--a-border); border-radius: 10px; padding: 8px 4px; font-weight: 700; font-size: 0.73rem; cursor: pointer; font-family: inherit; }
 
     /* Trust Stats Bar */
-    .trust-bar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 28px 0;
-    }
-    .trust-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 20px;
-      text-align: center;
-    }
+    .trust-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 28px 0; }
+    .trust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: center; }
     .trust-item strong { display: block; font-size: 1.5rem; font-weight: 900; color: var(--navy); }
     .trust-item span { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
 
@@ -326,39 +220,34 @@
 
     /* Audience Chips */
     .audience-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: -16px; }
-    .aud-chip {
-      background: var(--surface); border: 1px solid var(--border); padding: 10px 18px;
-      border-radius: 999px; font-weight: 700; font-size: 0.92rem; color: var(--navy);
-      box-shadow: var(--shadow-sm);
-    }
+    .aud-chip { background: var(--surface); border: 1px solid var(--border); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; color: var(--navy); box-shadow: var(--shadow-sm); }
 
     /* Bento Grid Features */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
+    .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
     @media (max-width: 900px) { .bento-grid { grid-template-columns: 1fr; } }
-    .bento-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
+    .bento-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 28px; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; }
     .bento-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
     .bento-wide { grid-column: span 2; background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; border-color: #1e293b; }
     @media (max-width: 900px) { .bento-wide { grid-column: span 1; } }
-    .bento-ico {
-      width: 48px; height: 48px; border-radius: 14px; background: var(--primary-soft);
-      color: var(--primary); display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem; margin-bottom: 16px;
-    }
+    .bento-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 16px; }
     .bento-wide .bento-ico { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .bento-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
     .bento-card p { font-size: 0.95rem; color: var(--muted); }
     .bento-wide p { color: #cbd5e1; }
+
+    /* Safe Install Guide */
+    .install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; max-width: 920px; margin: 0 auto; }
+    .install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: var(--shadow-sm); display: flex; gap: 16px; align-items: flex-start; }
+    .install-num { width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); font-weight: 900; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .install-card h3 { font-size: 1.06rem; color: var(--navy); margin-bottom: 6px; }
+    .install-card p { font-size: 0.92rem; color: var(--muted); }
+
+    /* Changelog */
+    .changelog-box { max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 28px; box-shadow: var(--shadow-sm); }
+    .cl-item { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+    .cl-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .cl-ver { background: var(--primary-soft); color: var(--primary); border: 1px solid #a7f3d0; font-weight: 900; font-size: 0.85rem; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+    .cl-item p { color: var(--muted); font-size: 0.94rem; }
 
     /* Compare Table */
     .compare-wrap { max-width: 920px; margin: 0 auto; overflow-x: auto; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-md); }
@@ -393,28 +282,53 @@
     .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 
     /* Final CTA Box */
-    .cta-box {
-      background: linear-gradient(135deg, var(--navy), #1e293b);
-      color: #fff;
-      border-radius: 28px;
-      padding: 54px 28px;
-      text-align: center;
-      box-shadow: var(--shadow-lg);
-    }
+    .cta-box { background: linear-gradient(135deg, var(--navy), #1e293b); color: #fff; border-radius: 28px; padding: 54px 28px; text-align: center; box-shadow: var(--shadow-lg); }
     .cta-box h2 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 900; margin-bottom: 12px; }
     .cta-box p { color: #cbd5e1; max-width: 600px; margin: 0 auto 28px; font-size: 1.05rem; }
 
     /* Footer */
-    footer { background: #0b1220; color: #94a3b8; padding: 36px 0 90px; text-align: center; font-size: 0.94rem; }
+    footer { background: #0b1220; color: #94a3b8; padding: 36px 0 96px; text-align: center; font-size: 0.94rem; }
     footer strong { color: #fff; }
+    .footer-links { margin-top: 10px; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+    .footer-link-btn { background: transparent; border: 0; color: #cbd5e1; font-family: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+    .footer-link-btn:hover { color: #34d399; }
 
+    /* Privacy Modal */
+    .site-modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .site-modal-bg.open { display: flex; }
+    .site-modal { background: #fff; color: var(--text); max-width: 560px; width: 100%; border-radius: 22px; padding: 28px; box-shadow: var(--shadow-lg); }
+    .site-modal h3 { font-size: 1.25rem; color: var(--navy); margin-bottom: 12px; }
+    .site-modal p { color: var(--muted); font-size: 0.95rem; margin-bottom: 10px; }
+
+    /* Sticky Mobile Bar */
+    .mobile-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    }
+    .mobile-bar a { padding: 11px 10px; font-size: 0.92rem; border-radius: 12px; }
+    @media (max-width: 768px) {
+      .mobile-bar { display: grid; }
+      .wa-float { display: none; }
+    }
+
+    /* Desktop Floating WhatsApp */
     .wa-float {
       position: fixed; bottom: 22px; left: 22px; z-index: 100;
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--whatsapp); color: #fff; padding: 12px 20px; border-radius: 999px;
       font-weight: 800; box-shadow: 0 10px 26px rgba(22, 163, 74, 0.35);
     }
-    @media (max-width: 600px) { .wa-float span.wa-label { display: none; } .wa-float { padding: 14px; width: 54px; height: 54px; justify-content: center; font-size: 1.4rem; } }
   </style>
 </head>
 <body>
@@ -425,10 +339,10 @@
       <div class="brand"><span class="brand-mark">د</span>تطبيق ديوني</div>
       <nav class="nav-links">
         <a href="#features">الميزات</a>
-        <a href="#compare">المقارنة</a>
+        <a href="#install-guide">طريقة التثبيت</a>
+        <a href="#changelog">التحديثات</a>
         <a href="#reviews">التقييمات</a>
         <a href="#faq">الأسئلة الشائعة</a>
-        <a href="#videos">الشرح</a>
       </nav>
       <a class="nav-cta" href="https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk">تحميل التطبيق</a>
     </div>
@@ -643,6 +557,57 @@
     </div>
   </section>
 
+  <!-- Safe Install Guide -->
+  <section id="install-guide" class="section-alt">
+    <div class="container">
+      <div class="section-title">
+        <span class="kicker">تثبيت سريع وآمن</span>
+        <h2>دليل التثبيت الآمن للأندرويد في خطوتين</h2>
+        <p>إذا ظهر لك تنبيه أثناء التثبيت من خارج المتجر، اتبع هذه الخطوات البسيطة</p>
+      </div>
+      <div class="install-grid">
+        <div class="install-card">
+          <div class="install-num">1</div>
+          <div>
+            <h3>السماح بالتثبيت وحذف النسخة القديمة</h3>
+            <p>بعد تحميل ملف <strong>Diony.apk</strong>، اضغط «السماح من هذا المصدر». وإذا ظهرت رسالة «التطبيق ليس مثبتاً»، احفظ نسخة احتياطية من النسخة القديمة ثم احذفها وثبّت الجديدة.</p>
+          </div>
+        </div>
+        <div class="install-card">
+          <div class="install-num">2</div>
+          <div>
+            <h3>في حال ظهور تحذير Google Play Protect</h3>
+            <p>افتح <strong>متجر Play ← صورة الحساب ← Play Protect ← الإعدادات</strong>، وأوقف «فحص التطبيقات» مؤقتاً أثناء التثبيت فقط، ثم أعد تشغيله بعد اكتمال التثبيت.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Changelog -->
+  <section id="changelog">
+    <div class="container">
+      <div class="section-title">
+        <span class="kicker">مشروع حي ومتطور</span>
+        <h2>سجل آخر التحديثات</h2>
+      </div>
+      <div class="changelog-box">
+        <div class="cl-item">
+          <span class="cl-ver">v3.8</span>
+          <p>تطوير كشوفات حساب PDF التفصيلية (الأرصدة النشطة، ديون اليوم، دفعات اليوم) + إضافة 4 ثيمات للواجهة و3 ألوان للديون والدفعات.</p>
+        </div>
+        <div class="cl-item">
+          <span class="cl-ver">v3.7</span>
+          <p>دعم إضافة رقم محفظة جوال باي (Jawwal Pay) تلقائياً في رسائل تذكير واتساب الجماعية والفردية.</p>
+        </div>
+        <div class="cl-item">
+          <span class="cl-ver">v3.6</span>
+          <p>تحسين سرعة الأداء والعمل بدون إنترنت بالكامل على الأجهزة القديمة والضعيفة مع نسخ احتياطي JSON / Google Drive.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Compare -->
   <section id="compare" class="section-alt">
     <div class="container">
@@ -731,9 +696,34 @@
   <footer>
     <div class="container">
       <p>جميع الحقوق محفوظة © 2026 <strong>تطبيق ديوني</strong> • تطوير <strong>المهندس عبد الرحمن حجازي</strong></p>
+      <div class="footer-links">
+        <button class="footer-link-btn" id="openPrivacyBtn">سياسة الخصوصية والأمان</button>
+        <a href="iphone.html" class="footer-link-btn">نسخة الآيفون</a>
+        <a href="https://wa.me/972598772126" target="_blank" rel="noopener" class="footer-link-btn">الدعم الفني (واتساب)</a>
+      </div>
     </div>
   </footer>
 
+  <!-- Privacy Modal -->
+  <div class="site-modal-bg" id="privacyModal">
+    <div class="site-modal">
+      <h3>🔒 سياسة الخصوصية والأمان</h3>
+      <p><strong>1. تخزين محلي بالكامل:</strong> جميع بيانات الزبائن، التجار، الديون، والدفعات تُحفظ محلياً على جهازك فقط، ولا يتم رفعها أو مشاركتها مع أي خادم خارجي.</p>
+      <p><strong>2. النسخ الاحتياطي اختياري:</strong> لا تتم مشاركة بياناتك إلا عندما تختار أنت حفظ نسخة احتياطية على حسابك الشخصي في Google Drive أو تصدير ملف JSON.</p>
+      <p><strong>3. خصوصية العرض:</strong> يوفر التطبيق قفل PIN وزر العين لإخفاء الأرقام أمام الزبائن، ولا يطلب صلاحيات غير ضرورية.</p>
+      <div style="margin-top: 18px; text-align: left;">
+        <button class="btn btn-navy" id="closePrivacyBtn" style="padding: 9px 20px;">فهمت، إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Mobile Bottom Bar -->
+  <div class="mobile-bar">
+    <a class="btn btn-primary" href="https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk">⬇ تحميل التطبيق</a>
+    <a class="btn" style="background: #16a34a; color: #fff;" href="https://wa.me/972598772126" target="_blank" rel="noopener">💬 واتساب</a>
+  </div>
+
+  <!-- Desktop Floating WhatsApp -->
   <a class="wa-float" href="https://wa.me/972598772126" target="_blank" rel="noopener"><span>💬</span><span class="wa-label">واتساب</span></a>
 
   <script>
@@ -883,6 +873,13 @@
     };
     document.getElementById("openPdfModalBtn").addEventListener("click", () => { showPdfTab("active"); document.getElementById("pdfSheetModal").classList.add("open"); });
     document.querySelectorAll("[data-pdftab]").forEach(b => b.addEventListener("click", () => showPdfTab(b.dataset.pdftab)));
+
+    // Privacy Modal
+    document.getElementById("openPrivacyBtn").addEventListener("click", () => document.getElementById("privacyModal").classList.add("open"));
+    document.getElementById("closePrivacyBtn").addEventListener("click", () => document.getElementById("privacyModal").classList.remove("open"));
+    document.getElementById("privacyModal").addEventListener("click", (e) => {
+      if (e.target.id === "privacyModal") document.getElementById("privacyModal").classList.remove("open");
+    });
 
     renderAll();
   </script>
