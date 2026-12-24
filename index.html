@@ -6,19 +6,22 @@
   <title>تطبيق ديوني — إدارة ديون الزبائن ومستحقات التجار</title>
   <style>
     :root {
-      --bg: #0b110f;
-      --surface: #131d1a;
-      --surface-2: #1b2824;
-      --border: #283c36;
-      --primary: #10b981;
-      --primary-hover: #059669;
-      --accent: #34d399;
-      --whatsapp: #25d366;
-      --whatsapp-hover: #1ebe57;
-      --danger: #f87171;
-      --gold: #fbbf24;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --navy: #0f172a;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ecfdf5;
+      --whatsapp: #16a34a;
+      --whatsapp-hover: #15803d;
+      --danger: #dc2626;
+      --gold: #f59e0b;
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,17 +30,17 @@
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.7;
+      line-height: 1.75;
     }
     a { color: inherit; text-decoration: none; }
-    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 
     /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 17, 15, 0.92);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -49,66 +52,113 @@
       gap: 16px;
       flex-wrap: wrap;
     }
-    .brand { font-size: 1.35rem; font-weight: 900; color: var(--accent); }
-    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.93rem; color: var(--muted); }
-    .nav-links a:hover { color: var(--accent); }
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--primary); }
 
     /* Hero */
     .hero {
-      padding: 64px 0 42px;
+      padding: 76px 0 56px;
       text-align: center;
-      background: radial-gradient(circle at top, rgba(16, 185, 129, 0.16), transparent 62%);
+      background:
+        radial-gradient(circle at 80% 0%, rgba(5, 150, 105, 0.08), transparent 45%),
+        radial-gradient(circle at 20% 0%, rgba(15, 23, 42, 0.05), transparent 45%);
+      border-bottom: 1px solid var(--border);
     }
     .badge {
       display: inline-block;
-      background: rgba(16, 185, 129, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 6px 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #a7f3d0;
+      padding: 6px 16px;
       border-radius: 999px;
       font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--navy);
       margin-bottom: 16px;
     }
-    .hero h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 900; line-height: 1.3; margin-bottom: 14px; }
     .hero h1 span { color: var(--primary); }
-    .hero p { max-width: 760px; margin: 0 auto 26px; color: var(--muted); font-size: 1.05rem; }
+    .hero p {
+      max-width: 740px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
     .cta-group { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 13px 22px; border-radius: 12px; font-weight: 700; font-size: 0.96rem;
+      padding: 13px 24px; border-radius: 12px; font-weight: 700; font-size: 0.98rem;
       transition: 0.2s ease; cursor: pointer; border: 1px solid transparent; font-family: inherit;
     }
-    .btn-primary { background: var(--primary); color: #062218; }
-    .btn-primary:hover { background: var(--primary-hover); color: #fff; transform: translateY(-2px); }
-    .btn-iphone { background: #1f2937; border-color: #4b5563; color: #f9fafb; }
-    .btn-iphone:hover { background: #374151; border-color: var(--accent); transform: translateY(-2px); }
-    .btn-whatsapp { background: var(--whatsapp); color: #062218; }
-    .btn-whatsapp:hover { background: var(--whatsapp-hover); color: #fff; transform: translateY(-2px); }
-    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
-    .btn-outline:hover { border-color: var(--primary); color: var(--accent); transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.22);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+    .btn-iphone {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    }
+    .btn-iphone:hover { background: #1e293b; transform: translateY(-2px); }
+    .btn-whatsapp {
+      background: var(--surface);
+      border-color: #bbf7d0;
+      color: var(--whatsapp);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-whatsapp:hover { background: #f0fdf4; transform: translateY(-2px); }
 
-    section { padding: 58px 0; }
-    .section-title { text-align: center; margin-bottom: 34px; }
-    .section-title h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); color: var(--accent); margin-bottom: 8px; }
-    .section-title p { color: var(--muted); font-size: 1rem; }
+    section { padding: 68px 0; }
+    .section-alt { background: #ffffff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-title { text-align: center; margin-bottom: 40px; }
+    .section-title h2 {
+      font-size: clamp(1.65rem, 3.5vw, 2.25rem);
+      color: var(--navy);
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .section-title p { color: var(--muted); font-size: 1rem; max-width: 650px; margin: 0 auto; }
 
     /* ========== PHONE DEMO (EXACT MATCH) ========== */
-    .demo-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      gap: 28px;
-      flex-wrap: wrap;
-    }
+    .demo-wrap { display: flex; justify-content: center; }
     .phone-frame {
       width: 100%;
-      max-width: 380px;
-      border-radius: 38px;
+      max-width: 382px;
+      border-radius: 40px;
       padding: 12px;
-      background: #050807;
-      border: 2px solid #2d3e38;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      background: #0f172a;
+      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.22);
     }
     .app-screen {
       --a-bg: #0f1715;
@@ -124,7 +174,7 @@
 
       background: var(--a-bg);
       color: var(--a-text);
-      border-radius: 28px;
+      border-radius: 30px;
       overflow: hidden;
       height: 670px;
       display: flex;
@@ -156,26 +206,13 @@
       align-items: center; justify-content: center; font-size: 0.95rem;
     }
 
-    .app-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .app-content { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .app-view { display: none; flex-direction: column; gap: 10px; }
     .app-view.active { display: flex; }
 
-    .app-card {
-      background: var(--a-card);
-      border: 1px solid var(--a-border);
-      border-radius: 14px;
-      padding: 12px;
-    }
+    .app-card { background: var(--a-card); border: 1px solid var(--a-border); border-radius: 14px; padding: 12px; }
     .app-card-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
 
-    /* Report 4 Tiles */
     .rep-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .rep-btn-wa { background: #ea580c; color: #fff; border: 0; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
     .rep-btn-pdf { background: var(--a-primary); color: #fff; border: 0; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
@@ -188,98 +225,54 @@
     .tile-red { background: linear-gradient(135deg, #be123c, #f43f5e); }
     .tile-dark { background: var(--a-card); border: 1px solid var(--a-border); color: var(--a-text); }
 
-    /* List items */
     .tx-item {
-      background: var(--a-card2);
-      border: 1px solid var(--a-border);
-      border-radius: 12px;
-      padding: 9px 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
+      background: var(--a-card2); border: 1px solid var(--a-border); border-radius: 12px;
+      padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
     }
     .tx-name { font-weight: 700; font-size: 0.84rem; }
     .tx-meta { font-size: 0.68rem; color: var(--a-muted); }
     .tx-amt { font-weight: 800; font-size: 0.9rem; white-space: nowrap; }
 
-    /* Segmented Tabs */
     .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--a-card); padding: 4px; border-radius: 10px; border: 1px solid var(--a-border); }
     .seg-btn { border: 0; background: transparent; color: var(--a-muted); padding: 7px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
     .seg-btn.active { background: var(--a-primary); color: #fff; }
-    .app-input {
-      width: 100%; background: var(--a-bg); border: 1px solid var(--a-border);
-      color: var(--a-text); padding: 9px 11px; border-radius: 10px; font-size: 0.82rem; font-family: inherit;
-    }
+    .app-input { width: 100%; background: var(--a-bg); border: 1px solid var(--a-border); color: var(--a-text); padding: 9px 11px; border-radius: 10px; font-size: 0.82rem; font-family: inherit; }
     .app-label { display: block; font-size: 0.72rem; color: var(--a-muted); margin-bottom: 4px; margin-top: 8px; }
 
-    /* Settings Swatches */
     .theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .t-box {
-      background: var(--a-bg); border: 1px solid var(--a-border); border-radius: 10px;
-      padding: 8px 4px; text-align: center; cursor: pointer; font-size: 0.72rem; font-weight: 700;
-    }
+    .t-box { background: var(--a-bg); border: 1px solid var(--a-border); border-radius: 10px; padding: 8px 4px; text-align: center; cursor: pointer; font-size: 0.72rem; font-weight: 700; }
     .t-box.active { border-color: var(--a-primary); box-shadow: 0 0 0 1px var(--a-primary); }
     .t-dot { width: 20px; height: 20px; border-radius: 50%; margin: 0 auto 4px; }
     .pair-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .p-dots { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
     .p-dot { width: 14px; height: 14px; border-radius: 50%; }
-
-    .setting-row {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--a-bg); border: 1px solid var(--a-border);
-      border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 0.78rem;
-      cursor: pointer;
-    }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; background: var(--a-bg); border: 1px solid var(--a-border); border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 0.78rem; cursor: pointer; }
     .setting-row span.tag { color: var(--a-primary); font-weight: 700; font-size: 0.72rem; }
 
-    /* Bottom Navigation */
     .app-bottom-nav {
-      height: 62px;
-      background: var(--a-card);
-      border-top: 1px solid var(--a-border);
-      display: grid;
-      grid-template-columns: 1fr 1fr 64px 1fr 1fr;
-      align-items: center;
-      position: relative;
-      padding: 0 4px;
+      height: 62px; background: var(--a-card); border-top: 1px solid var(--a-border);
+      display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr; align-items: center; padding: 0 4px;
     }
-    .bnav-btn {
-      background: transparent; border: 0; color: var(--a-muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; font-size: 0.65rem; font-weight: 700; cursor: pointer; font-family: inherit;
-    }
+    .bnav-btn { background: transparent; border: 0; color: var(--a-muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.65rem; font-weight: 700; cursor: pointer; font-family: inherit; }
     .bnav-btn .ico { font-size: 1.05rem; }
     .bnav-btn.active { color: var(--a-primary); }
     .bnav-fab {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: var(--a-primary); color: #fff; border: 4px solid var(--a-bg);
-      font-size: 1.6rem; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      margin: -22px auto 0; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
+      width: 50px; height: 50px; border-radius: 50%; background: var(--a-primary); color: #fff;
+      border: 4px solid var(--a-bg); font-size: 1.6rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; margin: -22px auto 0;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
     }
 
-    /* In-Phone Modals */
-    .app-modal-bg {
-      position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72);
-      z-index: 20; display: none; align-items: center; justify-content: center; padding: 14px;
-    }
+    .app-modal-bg { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 20; display: none; align-items: center; justify-content: center; padding: 14px; }
     .app-modal-bg.open { display: flex; }
-    .app-modal {
-      background: var(--a-card); border: 1px solid var(--a-border);
-      border-radius: 18px; padding: 16px; width: 100%; max-height: 90%; overflow-y: auto;
-    }
+    .app-modal { background: var(--a-card); border: 1px solid var(--a-border); border-radius: 18px; padding: 16px; width: 100%; max-height: 90%; overflow-y: auto; }
     .add-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-    .choice-box {
-      border-radius: 14px; padding: 18px 10px; text-align: center; cursor: pointer;
-      border: 2px solid transparent; font-weight: 800; color: #fff;
-    }
+    .choice-box { border-radius: 14px; padding: 18px 10px; text-align: center; cursor: pointer; border: 2px solid transparent; font-weight: 800; color: #fff; }
     .choice-cust { background: rgba(239, 68, 68, 0.14); border-color: #e11d48; }
     .choice-supp { background: rgba(37, 99, 235, 0.14); border-color: #2563eb; }
     .choice-box .c-ico { font-size: 1.8rem; margin-bottom: 6px; display: block; }
     .choice-box small { display: block; font-size: 0.7rem; color: var(--a-muted); font-weight: 400; margin-top: 2px; }
 
-    /* PDF Sheet inside modal */
     .pdf-sheet { background: #fff; color: #0f172a; border-radius: 10px; padding: 10px; font-size: 0.72rem; margin: 10px 0; max-height: 360px; overflow-y: auto; }
     .pdf-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .pdf-sheet table { width: 100%; border-collapse: collapse; margin-top: 4px; }
@@ -292,42 +285,75 @@
     .pdf-btn-share { background: #d97706; color: #fff; border: 0; border-radius: 10px; padding: 9px 4px; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: inherit; }
     .pdf-btn-close { background: var(--a-card2); color: var(--a-text); border: 1px solid var(--a-border); border-radius: 10px; padding: 9px 4px; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: inherit; }
 
-    /* Rest of Landing Page */
-    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-    .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px 20px; text-align: center; }
-    .step-num { width: 44px; height: 44px; margin: 0 auto 14px; border-radius: 50%; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; }
-
-    .compare-wrap { max-width: 900px; margin: 0 auto; overflow-x: auto; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); }
+    /* Compare Table */
+    .compare-wrap {
+      max-width: 900px; margin: 0 auto; overflow-x: auto;
+      border-radius: 20px; border: 1px solid var(--border);
+      background: var(--surface); box-shadow: var(--shadow-md);
+    }
     .compare-table { width: 100%; border-collapse: collapse; min-width: 520px; text-align: right; }
-    .compare-table th, .compare-table td { padding: 15px 18px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    .compare-table th, .compare-table td { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 0.96rem; }
     .compare-table tr:last-child td { border-bottom: 0; }
-    .compare-table th { background: var(--surface-2); font-weight: 800; }
-    .compare-table th.app-col { color: var(--accent); }
+    .compare-table th { background: var(--surface-2); color: var(--navy); font-weight: 800; }
+    .compare-table th.app-col { color: var(--primary); }
     .bad { color: var(--danger); }
-    .good { color: var(--accent); font-weight: 600; }
+    .good { color: var(--primary); font-weight: 700; }
 
-    .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
-    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
-    .stars { color: var(--gold); font-size: 1.05rem; letter-spacing: 2px; }
+    /* Reviews */
+    .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+    .review-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .review-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .stars { color: var(--gold); font-size: 1.08rem; letter-spacing: 2px; margin-bottom: 8px; }
+    .review-card p { color: #334155; font-size: 0.96rem; }
     .reviewer { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
-    .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--primary-soft);
+      border: 1px solid #a7f3d0; color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;
+    }
+    .reviewer small { color: var(--muted); }
 
+    /* FAQ */
     .faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
-    .faq-item summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-    .faq-item summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; }
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 22px; box-shadow: var(--shadow-sm);
+    }
+    .faq-item summary { cursor: pointer; font-weight: 800; color: var(--navy); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .faq-item summary::after { content: "+"; color: var(--primary); font-size: 1.4rem; }
     .faq-item[open] summary::after { content: "−"; }
-    .faq-item p { margin-top: 12px; color: var(--muted); font-size: 0.94rem; border-top: 1px solid var(--border); padding-top: 10px; }
+    .faq-item p { margin-top: 12px; color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--border); padding-top: 12px; }
 
-    .videos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
-    .video-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
-    .video-card h3 { color: var(--accent); font-size: 1.02rem; margin-bottom: 12px; text-align: center; }
-    .video-frame { width: 100%; aspect-ratio: 16 / 9; background: #0b110f; border-radius: 12px; overflow: hidden; }
+    /* Videos */
+    .videos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+    .video-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; box-shadow: var(--shadow-sm);
+    }
+    .video-card h3 { color: var(--navy); font-size: 1.04rem; margin-bottom: 12px; text-align: center; }
+    .video-frame { width: 100%; aspect-ratio: 16 / 9; background: #0f172a; border-radius: 12px; overflow: hidden; }
     .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 
-    footer { border-top: 1px solid var(--border); background: #070b0a; padding: 34px 0 90px; text-align: center; color: var(--muted); font-size: 0.95rem; }
-    footer .footer-wa { margin-top: 14px; }
-    .wa-float { position: fixed; bottom: 22px; left: 22px; z-index: 100; display: inline-flex; align-items: center; gap: 8px; background: var(--whatsapp); color: #062218; padding: 12px 18px; border-radius: 999px; font-weight: 800; box-shadow: 0 8px 24px rgba(37, 211, 102, 0.35); }
+    /* Footer */
+    footer {
+      background: var(--navy); color: #cbd5e1;
+      padding: 40px 0 90px; text-align: center; font-size: 0.95rem;
+    }
+    footer strong { color: #ffffff; }
+    footer .footer-wa { margin-top: 16px; }
+    footer .btn-whatsapp { background: #16a34a; color: #fff; border: 0; }
+    footer .btn-whatsapp:hover { background: #15803d; }
+
+    .wa-float {
+      position: fixed; bottom: 22px; left: 22px; z-index: 100;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #16a34a; color: #ffffff; padding: 12px 20px; border-radius: 999px;
+      font-weight: 800; box-shadow: 0 10px 26px rgba(22, 163, 74, 0.35);
+    }
     @media (max-width: 600px) { .wa-float span.wa-label { display: none; } .wa-float { padding: 14px; width: 54px; height: 54px; justify-content: center; font-size: 1.4rem; } }
   </style>
 </head>
@@ -362,7 +388,7 @@
     </div>
   </section>
 
-  <!-- الديمو التفاعلي المطابق 100% للصور -->
+  <!-- الديمو التفاعلي -->
   <section id="live-demo">
     <div class="container">
       <div class="section-title">
@@ -373,8 +399,6 @@
       <div class="demo-wrap">
         <div class="phone-frame">
           <div class="app-screen" id="appScreen">
-
-            <!-- الشريط العلوي -->
             <div class="app-topbar">
               <div>
                 <div class="app-date">الاثنين، 2026/12/21</div>
@@ -387,10 +411,7 @@
               </div>
             </div>
 
-            <!-- محتوى الشاشات -->
             <div class="app-content">
-
-              <!-- 1. الرئيسية / التقارير -->
               <div class="app-view active" id="view-reports">
                 <div class="app-card-title" style="margin-bottom:4px;">التقارير والملخص العام</div>
                 <div class="rep-actions">
@@ -409,7 +430,6 @@
                 </div>
               </div>
 
-              <!-- 2. الزبائن والتجار -->
               <div class="app-view" id="view-people">
                 <div class="seg-tabs">
                   <button class="seg-btn active" data-ptab="customers">الزبائن (لك)</button>
@@ -419,10 +439,8 @@
                 <div id="peopleList"></div>
               </div>
 
-              <!-- 3. الإعدادات والألوان والنسخ الاحتياطي -->
               <div class="app-view" id="view-settings">
                 <div class="app-card-title" style="margin-bottom:2px;">الإعدادات والألوان والنسخ الاحتياطي</div>
-
                 <div class="app-card">
                   <div class="app-card-title">🎨 الألوان التفاعلية للتطبيق</div>
                   <div class="app-label" style="margin-top:0;">مظهر الواجهة العام:</div>
@@ -439,7 +457,6 @@
                     <div class="t-box" data-pair="pair-pink"><div class="p-dots"><span class="p-dot" style="background:#ec4899"></span><span class="p-dot" style="background:#14b8a6"></span></div>وردي / فيروزي</div>
                   </div>
                 </div>
-
                 <div class="app-card">
                   <label class="app-label" style="margin-top:0;">اسم المحل (يظهر في كشف الحساب والرسائل)</label>
                   <input class="app-input" id="shopNameInput" value="خضروات وفواكه" />
@@ -454,13 +471,11 @@
                   <label class="app-label">رقم محفظة جوال باي (Jawwal Pay) للتحويل</label>
                   <input class="app-input" id="jpayInput" value="0598772126" />
                 </div>
-
                 <div class="app-card">
                   <div class="app-card-title">الأمان وإغلاق السنة</div>
                   <div class="setting-row" onclick="alert('تعيين رمز PIN لحماية حسابات المحل متوفر داخل التطبيق!')"><span>🔒 كلمة سر التطبيق</span><span class="tag">غير مفعّلة (اضغط للتعيين)</span></div>
                   <div class="setting-row"><span>📦 إغلاق السنة واستعراض الأرشيف</span><span class="tag">مؤرشف: 0</span></div>
                 </div>
-
                 <div class="app-card">
                   <div class="app-card-title">النسخ الاحتياطي ومزامنة أجهزة المحل</div>
                   <div class="setting-row"><span>☁️ حفظ نسخة احتياطية على Google Drive</span><span class="tag">مشاركة ↗</span></div>
@@ -469,10 +484,8 @@
                   <div style="font-size:0.68rem;color:var(--a-muted);text-align:center;margin-top:8px;">رقم جهازك: 904132 • المجموعة: فردي (v3.8)</div>
                 </div>
               </div>
-
             </div>
 
-            <!-- شريط التنقل السفلي -->
             <div class="app-bottom-nav">
               <button class="bnav-btn active" data-view="view-reports"><span class="ico">🏠</span><span>الرئيسية</span></button>
               <button class="bnav-btn" data-view="view-people"><span class="ico">👥</span><span>الزبائن والتجار</span></button>
@@ -481,7 +494,6 @@
               <button class="bnav-btn" data-view="view-settings"><span class="ico">⚙️</span><span>الإعدادات</span></button>
             </div>
 
-            <!-- نافذة: ماذا تريد أن تضيف؟ -->
             <div class="app-modal-bg" id="addChoiceModal">
               <div class="app-modal">
                 <div style="text-align:center;font-weight:800;font-size:1rem;">ماذا تريد أن تضيف؟</div>
@@ -493,7 +505,6 @@
               </div>
             </div>
 
-            <!-- نافذة: إضافة زبون / إضافة تاجر -->
             <div class="app-modal-bg" id="addFormModal">
               <div class="app-modal">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -512,7 +523,6 @@
               </div>
             </div>
 
-            <!-- نافذة: كشف حساب تفصيلي PDF -->
             <div class="app-modal-bg" id="pdfSheetModal">
               <div class="app-modal">
                 <div style="font-weight:800;font-size:0.95rem;margin-bottom:6px;">📄 كشف حساب تفصيلي</div>
@@ -537,7 +547,7 @@
   </section>
 
   <!-- مقارنة -->
-  <section id="compare">
+  <section id="compare" class="section-alt">
     <div class="container">
       <div class="section-title"><h2>الدفتر الورقي أم تطبيق ديوني؟</h2></div>
       <div class="compare-wrap">
@@ -571,7 +581,7 @@
   </section>
 
   <!-- الأسئلة الشائعة -->
-  <section id="faq">
+  <section id="faq" class="section-alt">
     <div class="container">
       <div class="section-title"><h2>الأسئلة الشائعة</h2></div>
       <div class="faq-list">
@@ -665,7 +675,6 @@
       document.querySelectorAll(".app-view").forEach(v => v.classList.toggle("active", v.id === id));
       document.querySelectorAll(".bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
     }
-
     function closeAppModal(id) { document.getElementById(id).classList.remove("open"); }
 
     document.querySelectorAll(".bnav-btn").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
@@ -677,13 +686,10 @@
     document.querySelectorAll("[data-ptab]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-ptab]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.peopleTab = btn.dataset.ptab;
-        renderAll();
+        btn.classList.add("active"); state.peopleTab = btn.dataset.ptab; renderAll();
       });
     });
 
-    // Themes & color pairs
     let curTheme = "", curPair = "";
     const applyScreenClass = () => document.getElementById("appScreen").className = `app-screen ${curTheme} ${curPair}`;
     document.querySelectorAll("[data-th]").forEach(b => b.addEventListener("click", () => {
@@ -697,19 +703,14 @@
     document.getElementById("shopNameInput").addEventListener("input", (e) => { state.shopName = e.target.value || "خضروات وفواكه"; renderAll(); });
     document.getElementById("currencyInput").addEventListener("change", (e) => { state.currency = e.target.value; renderAll(); });
 
-    // Add choice & form
     document.getElementById("openAddChoiceBtn").addEventListener("click", () => document.getElementById("addChoiceModal").classList.add("open"));
     document.getElementById("pickCustomer").addEventListener("click", () => {
-      state.addType = "customers";
-      document.getElementById("addFormTitle").textContent = "👤 إضافة زبون";
-      closeAppModal("addChoiceModal");
-      document.getElementById("addFormModal").classList.add("open");
+      state.addType = "customers"; document.getElementById("addFormTitle").textContent = "👤 إضافة زبون";
+      closeAppModal("addChoiceModal"); document.getElementById("addFormModal").classList.add("open");
     });
     document.getElementById("pickSupplier").addEventListener("click", () => {
-      state.addType = "suppliers";
-      document.getElementById("addFormTitle").textContent = "🚚 إضافة تاجر";
-      closeAppModal("addChoiceModal");
-      document.getElementById("addFormModal").classList.add("open");
+      state.addType = "suppliers"; document.getElementById("addFormTitle").textContent = "🚚 إضافة تاجر";
+      closeAppModal("addChoiceModal"); document.getElementById("addFormModal").classList.add("open");
     });
     document.getElementById("savePersonBtn").addEventListener("click", () => {
       const name = document.getElementById("fName").value.trim();
@@ -721,18 +722,14 @@
       document.getElementById("fName").value = "";
       document.getElementById("fPhone").value = "";
       document.getElementById("fAmount").value = "";
-      closeAppModal("addFormModal");
-      renderAll();
-      switchView("view-people");
+      closeAppModal("addFormModal"); renderAll(); switchView("view-people");
     });
 
-    // Bulk WA
     document.getElementById("bulkWaBtn").addEventListener("click", () => {
       const jp = document.getElementById("jpayInput").value;
       alert(`سيتم فتح رسائل تذكير جماعية جاهزة باسم «${state.shopName}» مع رقم محفظة جوال باي: ${jp}`);
     });
 
-    // PDF Sheet Modal
     const pdfViews = {
       active: () => `
         <div style="text-align:center;font-weight:800;color:#059669;">${state.shopName}</div>
