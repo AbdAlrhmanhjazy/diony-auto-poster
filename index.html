@@ -21,45 +21,26 @@
       --muted: #9ca3af;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.7;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
     /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 17, 15, 0.9);
+      background: rgba(11, 17, 15, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
-
     .nav {
       display: flex;
       align-items: center;
@@ -68,32 +49,16 @@
       gap: 16px;
       flex-wrap: wrap;
     }
-
-    .brand {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--accent);
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      font-size: 0.93rem;
-      color: var(--muted);
-    }
-
-    .nav-links a:hover {
-      color: var(--accent);
-    }
+    .brand { font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.93rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--accent); }
 
     /* Hero */
     .hero {
-      padding: 68px 0 46px;
+      padding: 64px 0 42px;
       text-align: center;
       background: radial-gradient(circle at top, rgba(16, 185, 129, 0.16), transparent 62%);
     }
-
     .badge {
       display: inline-block;
       background: rgba(16, 185, 129, 0.12);
@@ -102,806 +67,278 @@
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 0.88rem;
-      margin-bottom: 18px;
-    }
-
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.15rem);
-      font-weight: 900;
-      line-height: 1.3;
       margin-bottom: 16px;
     }
-
-    .hero h1 span {
-      color: var(--primary);
-    }
-
-    .hero p {
-      max-width: 760px;
-      margin: 0 auto 28px;
-      color: var(--muted);
-      font-size: 1.08rem;
-    }
-
-    .cta-group {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 900; line-height: 1.3; margin-bottom: 14px; }
+    .hero h1 span { color: var(--primary); }
+    .hero p { max-width: 760px; margin: 0 auto 26px; color: var(--muted); font-size: 1.05rem; }
+    .cta-group { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 700; font-size: 0.96rem;
+      transition: 0.2s ease; cursor: pointer; border: 1px solid transparent; font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #062218; }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; transform: translateY(-2px); }
+    .btn-iphone { background: #1f2937; border-color: #4b5563; color: #f9fafb; }
+    .btn-iphone:hover { background: #374151; border-color: var(--accent); transform: translateY(-2px); }
+    .btn-whatsapp { background: var(--whatsapp); color: #062218; }
+    .btn-whatsapp:hover { background: var(--whatsapp-hover); color: #fff; transform: translateY(-2px); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--accent); transform: translateY(-2px); }
+
+    section { padding: 58px 0; }
+    .section-title { text-align: center; margin-bottom: 34px; }
+    .section-title h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); color: var(--accent); margin-bottom: 8px; }
+    .section-title p { color: var(--muted); font-size: 1rem; }
+
+    /* ========== PHONE DEMO (EXACT MATCH) ========== */
+    .demo-wrap {
+      display: flex;
       justify-content: center;
-      gap: 8px;
-      padding: 13px 24px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.98rem;
-      transition: 0.2s ease;
-      cursor: pointer;
-      border: 1px solid transparent;
+      align-items: flex-start;
+      gap: 28px;
+      flex-wrap: wrap;
     }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #062218;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      color: #fff;
-      transform: translateY(-2px);
-    }
-
-    .btn-iphone {
-      background: #1f2937;
-      border-color: #4b5563;
-      color: #f9fafb;
-    }
-
-    .btn-iphone:hover {
-      background: #374151;
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .btn-whatsapp {
-      background: var(--whatsapp);
-      color: #062218;
-    }
-
-    .btn-whatsapp:hover {
-      background: var(--whatsapp-hover);
-      color: #fff;
-      transform: translateY(-2px);
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .btn-outline:hover {
-      border-color: var(--primary);
-      color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    section {
-      padding: 62px 0;
-    }
-
-    .section-title {
-      text-align: center;
-      margin-bottom: 36px;
-    }
-
-    .section-title h2 {
-      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .section-title p {
-      color: var(--muted);
-      font-size: 1rem;
-    }
-
-    /* Interactive Demo Layout */
-    .demo-layout {
-      display: grid;
-      grid-template-columns: 370px 1fr;
-      gap: 32px;
-      align-items: start;
-      justify-content: center;
-    }
-
-    @media (max-width: 900px) {
-      .demo-layout {
-        grid-template-columns: 1fr;
-        justify-items: center;
-      }
-    }
-
-    /* Phone Mockup */
     .phone-frame {
       width: 100%;
-      max-width: 370px;
+      max-width: 380px;
       border-radius: 38px;
       padding: 12px;
       background: #050807;
       border: 2px solid #2d3e38;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
+    .app-screen {
+      --a-bg: #0f1715;
+      --a-card: #182320;
+      --a-card2: #202f2b;
+      --a-border: #2a3e38;
+      --a-primary: #10b981;
+      --a-text: #f3f4f6;
+      --a-muted: #9ca3af;
+      --a-debt: #ef4444;
+      --a-pay: #10b981;
+      --a-supplier: #2563eb;
 
-    .phone-screen {
-      --d-bg: #0f1715;
-      --d-card: #182320;
-      --d-border: #2c3f39;
-      --d-primary: #10b981;
-      --d-text: #f3f4f6;
-      --d-muted: #9ca3af;
-      --d-debt: #f87171;
-      --d-pay: #34d399;
-
-      background: var(--d-bg);
-      color: var(--d-text);
+      background: var(--a-bg);
+      color: var(--a-text);
       border-radius: 28px;
       overflow: hidden;
-      min-height: 610px;
+      height: 670px;
       display: flex;
       flex-direction: column;
       position: relative;
-      transition: background 0.25s ease, color 0.25s ease;
+      font-size: 0.85rem;
     }
+    .app-screen.theme-royal { --a-bg: #0b1220; --a-card: #131e33; --a-card2: #1b2a47; --a-border: #25385c; --a-primary: #3b82f6; }
+    .app-screen.theme-purple { --a-bg: #140f1f; --a-card: #1f1730; --a-card2: #2a2040; --a-border: #3a2b59; --a-primary: #a855f7; }
+    .app-screen.theme-light { --a-bg: #f1f5f9; --a-card: #ffffff; --a-card2: #e2e8f0; --a-border: #cbd5e1; --a-primary: #059669; --a-text: #0f172a; --a-muted: #475569; }
+    .app-screen.pair-orange { --a-debt: #f97316; --a-pay: #0ea5e9; }
+    .app-screen.pair-pink { --a-debt: #ec4899; --a-pay: #14b8a6; }
 
-    .phone-screen.theme-royal {
-      --d-bg: #0b1220;
-      --d-card: #131e33;
-      --d-border: #233352;
-      --d-primary: #3b82f6;
-      --d-text: #f1f5f9;
-      --d-muted: #94a3b8;
-    }
-
-    .phone-screen.theme-purple {
-      --d-bg: #140f1f;
-      --d-card: #1f1730;
-      --d-border: #362854;
-      --d-primary: #a855f7;
-      --d-text: #f5f3ff;
-      --d-muted: #a78bfa;
-    }
-
-    .phone-screen.theme-light {
-      --d-bg: #f1f5f9;
-      --d-card: #ffffff;
-      --d-border: #cbd5e1;
-      --d-primary: #059669;
-      --d-text: #0f172a;
-      --d-muted: #475569;
-      --d-debt: #dc2626;
-      --d-pay: #059669;
-    }
-
-    .phone-notch {
-      width: 110px;
-      height: 18px;
-      background: #000;
-      border-radius: 0 0 12px 12px;
-      margin: 0 auto 6px;
-    }
-
-    .d-header {
-      padding: 8px 16px 12px;
+    .app-topbar {
+      padding: 12px 14px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--d-border);
+      border-bottom: 1px solid var(--a-border);
+      background: var(--a-bg);
+    }
+    .app-date { font-size: 0.68rem; color: var(--a-muted); }
+    .app-shop { font-size: 1rem; font-weight: 800; color: var(--a-primary); }
+    .app-top-icons { display: flex; gap: 6px; }
+    .app-icon-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--a-card); border: 1px solid var(--a-border);
+      color: var(--a-text); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 0.95rem;
     }
 
-    .d-shop-name {
-      font-weight: 800;
-      font-size: 0.98rem;
-      color: var(--d-primary);
-    }
-
-    .d-sub {
-      font-size: 0.72rem;
-      color: var(--d-muted);
-    }
-
-    .d-icon-btn {
-      background: var(--d-card);
-      border: 1px solid var(--d-border);
-      color: var(--d-text);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-    }
-
-    .d-body {
-      padding: 12px;
+    .app-content {
       flex: 1;
       overflow-y: auto;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    .app-view { display: none; flex-direction: column; gap: 10px; }
+    .app-view.active { display: flex; }
 
-    .d-stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .d-stat {
-      background: var(--d-card);
-      border: 1px solid var(--d-border);
+    .app-card {
+      background: var(--a-card);
+      border: 1px solid var(--a-border);
       border-radius: 14px;
-      padding: 10px;
-      text-align: center;
+      padding: 12px;
     }
+    .app-card-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
 
-    .d-stat span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--d-muted);
-    }
+    /* Report 4 Tiles */
+    .rep-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rep-btn-wa { background: #ea580c; color: #fff; border: 0; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+    .rep-btn-pdf { background: var(--a-primary); color: #fff; border: 0; border-radius: 10px; padding: 9px; font-weight: 700; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+    .rep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rep-tile { border-radius: 14px; padding: 12px; color: #fff; }
+    .rep-tile span { display: block; font-size: 0.72rem; opacity: 0.92; margin-bottom: 4px; }
+    .rep-tile strong { font-size: 1.15rem; font-weight: 900; }
+    .tile-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .tile-blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .tile-red { background: linear-gradient(135deg, #be123c, #f43f5e); }
+    .tile-dark { background: var(--a-card); border: 1px solid var(--a-border); color: var(--a-text); }
 
-    .d-stat strong {
-      font-size: 1.08rem;
-      font-weight: 800;
-    }
-
-    .d-stat.debt strong { color: var(--d-debt); }
-    .d-stat.pay strong { color: var(--d-pay); }
-    .d-stat.net {
-      grid-column: span 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: linear-gradient(135deg, var(--d-card), rgba(16, 185, 129, 0.14));
-    }
-
-    .d-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .d-action-btn {
-      background: var(--d-primary);
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .d-action-btn.alt {
-      background: var(--d-card);
-      color: var(--d-text);
-      border: 1px solid var(--d-border);
-    }
-
-    .d-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--d-card);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--d-border);
-    }
-
-    .d-tab {
-      border: 0;
-      background: transparent;
-      color: var(--d-muted);
-      padding: 6px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .d-tab.active {
-      background: var(--d-primary);
-      color: #fff;
-    }
-
-    .d-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 230px;
-      overflow-y: auto;
-      padding-left: 2px;
-    }
-
-    .d-item {
-      background: var(--d-card);
-      border: 1px solid var(--d-border);
+    /* List items */
+    .tx-item {
+      background: var(--a-card2);
+      border: 1px solid var(--a-border);
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 9px 11px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-size: 0.82rem;
-    }
-
-    .d-item-name {
-      font-weight: 700;
-    }
-
-    .d-item-note {
-      font-size: 0.7rem;
-      color: var(--d-muted);
-    }
-
-    .d-item-amt {
-      font-weight: 800;
-      font-size: 0.88rem;
-      white-space: nowrap;
-    }
-
-    .d-fab {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--d-primary);
-      color: #fff;
-      border: 0;
-      font-size: 1.5rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-    }
-
-    /* Demo Side Controls */
-    .demo-controls {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      width: 100%;
-    }
-
-    .demo-controls h3 {
-      color: var(--accent);
-      font-size: 1.25rem;
-      margin-bottom: 10px;
-    }
-
-    .demo-controls p {
-      color: var(--muted);
-      font-size: 0.94rem;
-      margin-bottom: 18px;
-    }
-
-    .theme-swatches {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-    }
-
-    .swatch {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .swatch.active,
-    .swatch:hover {
-      border-color: var(--primary);
-      color: var(--accent);
-    }
-
-    .quick-add {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .quick-add input,
-    .quick-add select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-family: inherit;
-    }
-
-    /* Quick Start & Compare */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 20px;
-    }
-
-    .step-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 20px;
-      text-align: center;
-    }
-
-    .step-num {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: var(--accent);
-      display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .tx-name { font-weight: 700; font-size: 0.84rem; }
+    .tx-meta { font-size: 0.68rem; color: var(--a-muted); }
+    .tx-amt { font-weight: 800; font-size: 0.9rem; white-space: nowrap; }
+
+    /* Segmented Tabs */
+    .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--a-card); padding: 4px; border-radius: 10px; border: 1px solid var(--a-border); }
+    .seg-btn { border: 0; background: transparent; color: var(--a-muted); padding: 7px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+    .seg-btn.active { background: var(--a-primary); color: #fff; }
+    .app-input {
+      width: 100%; background: var(--a-bg); border: 1px solid var(--a-border);
+      color: var(--a-text); padding: 9px 11px; border-radius: 10px; font-size: 0.82rem; font-family: inherit;
+    }
+    .app-label { display: block; font-size: 0.72rem; color: var(--a-muted); margin-bottom: 4px; margin-top: 8px; }
+
+    /* Settings Swatches */
+    .theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .t-box {
+      background: var(--a-bg); border: 1px solid var(--a-border); border-radius: 10px;
+      padding: 8px 4px; text-align: center; cursor: pointer; font-size: 0.72rem; font-weight: 700;
+    }
+    .t-box.active { border-color: var(--a-primary); box-shadow: 0 0 0 1px var(--a-primary); }
+    .t-dot { width: 20px; height: 20px; border-radius: 50%; margin: 0 auto 4px; }
+    .pair-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .p-dots { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
+    .p-dot { width: 14px; height: 14px; border-radius: 50%; }
+
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--a-bg); border: 1px solid var(--a-border);
+      border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .setting-row span.tag { color: var(--a-primary); font-weight: 700; font-size: 0.72rem; }
+
+    /* Bottom Navigation */
+    .app-bottom-nav {
+      height: 62px;
+      background: var(--a-card);
+      border-top: 1px solid var(--a-border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 64px 1fr 1fr;
+      align-items: center;
+      position: relative;
+      padding: 0 4px;
+    }
+    .bnav-btn {
+      background: transparent; border: 0; color: var(--a-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 0.65rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .bnav-btn .ico { font-size: 1.05rem; }
+    .bnav-btn.active { color: var(--a-primary); }
+    .bnav-fab {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: var(--a-primary); color: #fff; border: 4px solid var(--a-bg);
+      font-size: 1.6rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      margin: -22px auto 0; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
     }
 
-    .compare-wrap {
-      max-width: 900px;
-      margin: 0 auto;
-      overflow-x: auto;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+    /* In-Phone Modals */
+    .app-modal-bg {
+      position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 20; display: none; align-items: center; justify-content: center; padding: 14px;
     }
-
-    .compare-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 520px;
-      text-align: right;
+    .app-modal-bg.open { display: flex; }
+    .app-modal {
+      background: var(--a-card); border: 1px solid var(--a-border);
+      border-radius: 18px; padding: 16px; width: 100%; max-height: 90%; overflow-y: auto;
     }
-
-    .compare-table th,
-    .compare-table td {
-      padding: 15px 18px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.95rem;
+    .add-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .choice-box {
+      border-radius: 14px; padding: 18px 10px; text-align: center; cursor: pointer;
+      border: 2px solid transparent; font-weight: 800; color: #fff;
     }
+    .choice-cust { background: rgba(239, 68, 68, 0.14); border-color: #e11d48; }
+    .choice-supp { background: rgba(37, 99, 235, 0.14); border-color: #2563eb; }
+    .choice-box .c-ico { font-size: 1.8rem; margin-bottom: 6px; display: block; }
+    .choice-box small { display: block; font-size: 0.7rem; color: var(--a-muted); font-weight: 400; margin-top: 2px; }
 
+    /* PDF Sheet inside modal */
+    .pdf-sheet { background: #fff; color: #0f172a; border-radius: 10px; padding: 10px; font-size: 0.72rem; margin: 10px 0; max-height: 360px; overflow-y: auto; }
+    .pdf-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pdf-sheet table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .pdf-sheet th, .pdf-sheet td { border: 1px solid #cbd5e1; padding: 4px 5px; text-align: right; }
+    .pdf-red th { background: #be123c; color: #fff; }
+    .pdf-blue th { background: #1d4ed8; color: #fff; }
+    .pdf-green th { background: #0f766e; color: #fff; }
+    .pdf-btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .pdf-btn-save { background: #059669; color: #fff; border: 0; border-radius: 10px; padding: 9px 4px; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: inherit; }
+    .pdf-btn-share { background: #d97706; color: #fff; border: 0; border-radius: 10px; padding: 9px 4px; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: inherit; }
+    .pdf-btn-close { background: var(--a-card2); color: var(--a-text); border: 1px solid var(--a-border); border-radius: 10px; padding: 9px 4px; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: inherit; }
+
+    /* Rest of Landing Page */
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px 20px; text-align: center; }
+    .step-num { width: 44px; height: 44px; margin: 0 auto 14px; border-radius: 50%; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; }
+
+    .compare-wrap { max-width: 900px; margin: 0 auto; overflow-x: auto; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); }
+    .compare-table { width: 100%; border-collapse: collapse; min-width: 520px; text-align: right; }
+    .compare-table th, .compare-table td { padding: 15px 18px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
     .compare-table tr:last-child td { border-bottom: 0; }
     .compare-table th { background: var(--surface-2); font-weight: 800; }
     .compare-table th.app-col { color: var(--accent); }
     .bad { color: var(--danger); }
     .good { color: var(--accent); font-weight: 600; }
 
-    /* Showcase Cards */
-    .showcase-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 22px;
-    }
-
-    .showcase-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .card-features h3 {
-      color: var(--accent);
-      font-size: 1.1rem;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .card-features ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.92rem;
-      color: #e5e7eb;
-    }
-
-    .card-features ul li::before {
-      content: "✓ ";
-      color: var(--primary);
-      font-weight: 800;
-      margin-left: 4px;
-    }
-
-    .card-image {
-      margin-top: auto;
-      background: #0b110f;
-      border-radius: 14px;
-      padding: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .card-image img {
-      width: 100%;
-      height: auto;
-      border-radius: 10px;
-      display: block;
-    }
-
-    /* Reviews */
-    .reviews-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
-    }
-
-    .review-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
+    .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
     .stars { color: var(--gold); font-size: 1.05rem; letter-spacing: 2px; }
-    .review-text { color: #e5e7eb; font-size: 0.95rem; }
+    .reviewer { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
 
-    .reviewer {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-    }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .reviewer-info strong { display: block; font-size: 0.95rem; }
-    .reviewer-info span { display: block; color: var(--muted); font-size: 0.83rem; }
-
-    /* FAQ */
-    .faq-list {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .faq-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 20px;
-    }
-
-    .faq-item summary {
-      cursor: pointer;
-      font-weight: 700;
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
+    .faq-list { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
+    .faq-item summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; }
     .faq-item summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; }
     .faq-item[open] summary::after { content: "−"; }
-    .faq-item p {
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: 0.94rem;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
+    .faq-item p { margin-top: 12px; color: var(--muted); font-size: 0.94rem; border-top: 1px solid var(--border); padding-top: 10px; }
 
-    /* Videos */
-    .videos-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-    }
-
-    .video-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-    }
-
+    .videos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .video-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
     .video-card h3 { color: var(--accent); font-size: 1.02rem; margin-bottom: 12px; text-align: center; }
-
-    .video-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #0b110f;
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
+    .video-frame { width: 100%; aspect-ratio: 16 / 9; background: #0b110f; border-radius: 12px; overflow: hidden; }
     .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 
-    /* PDF Preview Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .pdf-modal {
-      background: #ffffff;
-      color: #0f172a;
-      width: 100%;
-      max-width: 760px;
-      max-height: 90vh;
-      border-radius: 18px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
-    }
-
-    .pdf-head {
-      background: #0f1715;
-      color: #fff;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .pdf-head h3 { font-size: 1rem; color: #34d399; }
-
-    .pdf-tabs {
-      display: flex;
-      gap: 8px;
-      padding: 10px 16px;
-      background: #f1f5f9;
-      border-bottom: 1px solid #cbd5e1;
-      flex-wrap: wrap;
-    }
-
-    .pdf-tab {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .pdf-tab.active {
-      background: #10b981;
-      color: #fff;
-      border-color: #10b981;
-    }
-
-    .pdf-body {
-      padding: 18px;
-      overflow-y: auto;
-      font-size: 0.9rem;
-    }
-
-    .pdf-body table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 18px;
-    }
-
-    .pdf-body th,
-    .pdf-body td {
-      border: 1px solid #cbd5e1;
-      padding: 8px 10px;
-      text-align: right;
-    }
-
-    .pdf-body th {
-      background: #e2e8f0;
-      font-weight: 800;
-    }
-
-    .pdf-total {
-      background: #ecfdf5;
-      font-weight: 800;
-      color: #065f46;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      background: #070b0a;
-      padding: 34px 0 90px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
+    footer { border-top: 1px solid var(--border); background: #070b0a; padding: 34px 0 90px; text-align: center; color: var(--muted); font-size: 0.95rem; }
     footer .footer-wa { margin-top: 14px; }
-
-    /* Floating WhatsApp */
-    .wa-float {
-      position: fixed;
-      bottom: 22px;
-      left: 22px;
-      z-index: 100;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--whatsapp);
-      color: #062218;
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.35);
-    }
-
-    @media (max-width: 600px) {
-      .wa-float span.wa-label { display: none; }
-      .wa-float { padding: 14px; width: 54px; height: 54px; justify-content: center; font-size: 1.4rem; }
-    }
+    .wa-float { position: fixed; bottom: 22px; left: 22px; z-index: 100; display: inline-flex; align-items: center; gap: 8px; background: var(--whatsapp); color: #062218; padding: 12px 18px; border-radius: 999px; font-weight: 800; box-shadow: 0 8px 24px rgba(37, 211, 102, 0.35); }
+    @media (max-width: 600px) { .wa-float span.wa-label { display: none; } .wa-float { padding: 14px; width: 54px; height: 54px; justify-content: center; font-size: 1.4rem; } }
   </style>
 </head>
 <body>
 
-  <!-- الهيدر -->
   <header>
     <div class="container nav">
       <div class="brand">تطبيق ديوني</div>
       <nav class="nav-links">
-        <a href="#live-demo">جرّب التطبيق</a>
+        <a href="#live-demo">الديمو الحقيقي</a>
         <a href="#compare">المقارنة</a>
-        <a href="#features-shots">الميزات والصور</a>
         <a href="#reviews">آراء المستخدمين</a>
         <a href="#faq">الأسئلة الشائعة</a>
         <a href="#videos">فيديوهات الشرح</a>
@@ -909,7 +346,6 @@
     </div>
   </header>
 
-  <!-- الواجهة الرئيسية -->
   <section class="hero">
     <div class="container">
       <div class="badge">إصدار v3.8 • يعمل بدون إنترنت بالكامل • دفعة واحدة بدون اشتراكات</div>
@@ -918,132 +354,183 @@
         كل ما تحتاجه لإدارة ديون الزبائن ومستحقات التجار (الموردين)، وإصدار كشوفات PDF احترافية،
         وإرسال التذكيرات والرسائل بضغطة زر مع قفل حماية PIN ونسخ احتياطي على Google Drive وملفات JSON.
       </p>
-
       <div class="cta-group" id="download">
-        <a class="btn btn-primary" href="https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk">
-          ⬇ تحميل للأندرويد (APK)
-        </a>
-        <a class="btn btn-iphone" href="iphone.html">
-          🍎 تحميل / تشغيل للآيفون
-        </a>
-        <a class="btn btn-whatsapp" href="https://wa.me/972598772126" target="_blank" rel="noopener">
-          💬 تواصل عبر واتساب
-        </a>
-        <a class="btn btn-outline" href="#live-demo">
-          📱 جرّب الديمو الحي
-        </a>
+        <a class="btn btn-primary" href="https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk">⬇ تحميل للأندرويد (APK)</a>
+        <a class="btn btn-iphone" href="iphone.html">🍎 تحميل / تشغيل للآيفون</a>
+        <a class="btn btn-whatsapp" href="https://wa.me/972598772126" target="_blank" rel="noopener">💬 تواصل عبر واتساب</a>
       </div>
     </div>
   </section>
 
-  <!-- الديمو التفاعلي المطابق للتطبيق -->
+  <!-- الديمو التفاعلي المطابق 100% للصور -->
   <section id="live-demo">
     <div class="container">
       <div class="section-title">
-        <h2>جرّب تطبيق ديوني بنفسك الآن</h2>
-        <p>معاينة حية مطابقة لواجهة التطبيق الحقيقي وبنفس أرقام كشف «خضروات وفواكه» — جرّب الإضافة، إخفاء الأرقام، وتبديل الألوان</p>
+        <h2>جرّب تطبيق ديوني كما هو بالضبط</h2>
+        <p>اضغط على الأزرار بالأسفل للتنقل بين <strong>الرئيسية</strong>، <strong>الزبائن والتجار</strong>، <strong>التقارير</strong>، <strong>الإعدادات والألوان</strong>، وزر <strong>(+)</strong> للإضافة</p>
       </div>
 
-      <div class="demo-layout">
-        <!-- إطار الجوال -->
+      <div class="demo-wrap">
         <div class="phone-frame">
-          <div class="phone-screen" id="demoScreen">
-            <div class="phone-notch"></div>
-            <div class="d-header">
+          <div class="app-screen" id="appScreen">
+
+            <!-- الشريط العلوي -->
+            <div class="app-topbar">
               <div>
-                <div class="d-shop-name">خضروات وفواكه</div>
-                <div class="d-sub">ديوني v3.8 • يعمل أوفلاين</div>
+                <div class="app-date">الاثنين، 2026/12/21</div>
+                <div class="app-shop" id="headerShopName">خضروات وفواكه</div>
               </div>
-              <button class="d-icon-btn" id="toggleEye" title="إخفاء أو إظهار الأرقام">👁</button>
+              <div class="app-top-icons">
+                <button class="app-icon-btn" id="topSettings" title="الإعدادات">⚙️</button>
+                <button class="app-icon-btn" id="topEye" title="إخفاء الأرقام">👁</button>
+                <button class="app-icon-btn" id="topPalette" title="الألوان">🎨</button>
+              </div>
             </div>
 
-            <div class="d-body">
-              <div class="d-stats">
-                <div class="d-stat debt">
-                  <span>ديون الزبائن (لك)</span>
-                  <strong id="sumCustomers">748 ₪</strong>
+            <!-- محتوى الشاشات -->
+            <div class="app-content">
+
+              <!-- 1. الرئيسية / التقارير -->
+              <div class="app-view active" id="view-reports">
+                <div class="app-card-title" style="margin-bottom:4px;">التقارير والملخص العام</div>
+                <div class="rep-actions">
+                  <button class="rep-btn-wa" id="bulkWaBtn">📣 رسائل جماعية</button>
+                  <button class="rep-btn-pdf" id="openPdfModalBtn">📄 كشف شامل PDF</button>
                 </div>
-                <div class="d-stat pay">
-                  <span>مستحقات التجار (عليك)</span>
-                  <strong id="sumSuppliers">392 ₪</strong>
+                <div class="rep-grid">
+                  <div class="rep-tile tile-green"><span>إجمالي ديون الزبائن (لك)</span><strong id="rCust">768 ₪</strong></div>
+                  <div class="rep-tile tile-blue"><span>إجمالي مستحقات التجار (عليك)</span><strong id="rSupp">399 ₪</strong></div>
+                  <div class="rep-tile tile-red"><span>ديون اليوم (الزبائن فقط)</span><strong id="rToday">7 ₪</strong></div>
+                  <div class="rep-tile tile-dark"><span>الرصيد الصافي</span><strong id="rNet">369 ₪</strong></div>
                 </div>
-                <div class="d-stat net">
-                  <span>الرصيد الصافي للمحل</span>
-                  <strong id="sumNet" style="color: var(--d-primary);">356 ₪</strong>
+                <div class="app-card">
+                  <div class="app-card-title">سجل آخر الحركات</div>
+                  <div id="recentTxList"></div>
                 </div>
               </div>
 
-              <div class="d-actions">
-                <button class="d-action-btn" id="openPdfBtn">📄 كشف شامل PDF</button>
-                <a class="d-action-btn alt" style="text-align:center;" href="https://wa.me/972598772126?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D9%87%D8%B0%D8%A7%20%D8%AA%D8%B0%D9%83%D9%8A%D8%B1%20%D9%88%D8%AF%D9%8A%20%D9%85%D9%86%20%D9%85%D8%AD%D9%84%20%D8%AE%D8%B6%D8%B1%D9%88%D8%A7%D8%AA%20%D9%88%D9%81%D9%88%D8%A7%D9%83%D9%87%20%D8%B9%D8%A8%D8%B1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AF%D9%8A%D9%88%D9%86%D9%8A" target="_blank" rel="noopener">💬 تذكير واتساب</a>
+              <!-- 2. الزبائن والتجار -->
+              <div class="app-view" id="view-people">
+                <div class="seg-tabs">
+                  <button class="seg-btn active" data-ptab="customers">الزبائن (لك)</button>
+                  <button class="seg-btn" data-ptab="suppliers">التجار (عليك)</button>
+                </div>
+                <input class="app-input" id="peopleSearch" placeholder="🔍 ابحث بالاسم أو رقم الهاتف..." />
+                <div id="peopleList"></div>
               </div>
 
-              <div class="d-tabs">
-                <button class="d-tab active" data-tab="customers">الزبائن</button>
-                <button class="d-tab" data-tab="suppliers">التجار</button>
+              <!-- 3. الإعدادات والألوان والنسخ الاحتياطي -->
+              <div class="app-view" id="view-settings">
+                <div class="app-card-title" style="margin-bottom:2px;">الإعدادات والألوان والنسخ الاحتياطي</div>
+
+                <div class="app-card">
+                  <div class="app-card-title">🎨 الألوان التفاعلية للتطبيق</div>
+                  <div class="app-label" style="margin-top:0;">مظهر الواجهة العام:</div>
+                  <div class="theme-grid">
+                    <div class="t-box active" data-th=""><div class="t-dot" style="background:#10b981"></div>زمردي</div>
+                    <div class="t-box" data-th="theme-royal"><div class="t-dot" style="background:#3b82f6"></div>ملكي</div>
+                    <div class="t-box" data-th="theme-purple"><div class="t-dot" style="background:#a855f7"></div>بنفسجي</div>
+                    <div class="t-box" data-th="theme-light"><div class="t-dot" style="background:#f8fafc;border:1px solid #94a3b8"></div>نهاري</div>
+                  </div>
+                  <div class="app-label">ألوان الديون والدفعات:</div>
+                  <div class="pair-grid">
+                    <div class="t-box active" data-pair=""><div class="p-dots"><span class="p-dot" style="background:#ef4444"></span><span class="p-dot" style="background:#10b981"></span></div>أحمر / أخضر</div>
+                    <div class="t-box" data-pair="pair-orange"><div class="p-dots"><span class="p-dot" style="background:#f97316"></span><span class="p-dot" style="background:#0ea5e9"></span></div>برتقالي / سماوي</div>
+                    <div class="t-box" data-pair="pair-pink"><div class="p-dots"><span class="p-dot" style="background:#ec4899"></span><span class="p-dot" style="background:#14b8a6"></span></div>وردي / فيروزي</div>
+                  </div>
+                </div>
+
+                <div class="app-card">
+                  <label class="app-label" style="margin-top:0;">اسم المحل (يظهر في كشف الحساب والرسائل)</label>
+                  <input class="app-input" id="shopNameInput" value="خضروات وفواكه" />
+                  <label class="app-label">عملة الحسابات</label>
+                  <select class="app-input" id="currencyInput">
+                    <option value="₪">شيكل (₪)</option>
+                    <option value="$">دولار ($)</option>
+                    <option value="د.أ">دينار (د.أ)</option>
+                  </select>
+                  <label class="app-label">شعار المحل (اختياري لكشوف الحساب)</label>
+                  <button class="app-input" style="cursor:pointer;font-weight:700;" onclick="alert('ميزة اختيار شعار المحل متوفرة بالكامل داخل التطبيق!')">🖼️ اختر صورة شعار المحل</button>
+                  <label class="app-label">رقم محفظة جوال باي (Jawwal Pay) للتحويل</label>
+                  <input class="app-input" id="jpayInput" value="0598772126" />
+                </div>
+
+                <div class="app-card">
+                  <div class="app-card-title">الأمان وإغلاق السنة</div>
+                  <div class="setting-row" onclick="alert('تعيين رمز PIN لحماية حسابات المحل متوفر داخل التطبيق!')"><span>🔒 كلمة سر التطبيق</span><span class="tag">غير مفعّلة (اضغط للتعيين)</span></div>
+                  <div class="setting-row"><span>📦 إغلاق السنة واستعراض الأرشيف</span><span class="tag">مؤرشف: 0</span></div>
+                </div>
+
+                <div class="app-card">
+                  <div class="app-card-title">النسخ الاحتياطي ومزامنة أجهزة المحل</div>
+                  <div class="setting-row"><span>☁️ حفظ نسخة احتياطية على Google Drive</span><span class="tag">مشاركة ↗</span></div>
+                  <div class="setting-row"><span>💾 حفظ نسخة احتياطية على الجهاز</span><span class="tag">ملف JSON</span></div>
+                  <div class="setting-row"><span>📥 استعادة نسخة احتياطية من ملف أو Drive</span><span class="tag">استيراد</span></div>
+                  <div style="font-size:0.68rem;color:var(--a-muted);text-align:center;margin-top:8px;">رقم جهازك: 904132 • المجموعة: فردي (v3.8)</div>
+                </div>
               </div>
 
-              <div class="d-list" id="demoList"></div>
             </div>
 
-            <button class="d-fab" id="fabAdd" title="إضافة حركة سريعة">+</button>
+            <!-- شريط التنقل السفلي -->
+            <div class="app-bottom-nav">
+              <button class="bnav-btn active" data-view="view-reports"><span class="ico">🏠</span><span>الرئيسية</span></button>
+              <button class="bnav-btn" data-view="view-people"><span class="ico">👥</span><span>الزبائن والتجار</span></button>
+              <button class="bnav-fab" id="openAddChoiceBtn" title="إضافة">+</button>
+              <button class="bnav-btn" data-view="view-reports"><span class="ico">📊</span><span>التقارير</span></button>
+              <button class="bnav-btn" data-view="view-settings"><span class="ico">⚙️</span><span>الإعدادات</span></button>
+            </div>
+
+            <!-- نافذة: ماذا تريد أن تضيف؟ -->
+            <div class="app-modal-bg" id="addChoiceModal">
+              <div class="app-modal">
+                <div style="text-align:center;font-weight:800;font-size:1rem;">ماذا تريد أن تضيف؟</div>
+                <div class="add-choice-grid">
+                  <div class="choice-box choice-cust" id="pickCustomer"><span class="c-ico">👤</span>زبون (مدين)<small>لك عنده مبلغ</small></div>
+                  <div class="choice-box choice-supp" id="pickSupplier"><span class="c-ico">🚚</span>تاجر (مورد)<small>عليك له مبلغ</small></div>
+                </div>
+                <button class="pdf-btn-close" style="width:100%;" onclick="closeAppModal('addChoiceModal')">إغلاق</button>
+              </div>
+            </div>
+
+            <!-- نافذة: إضافة زبون / إضافة تاجر -->
+            <div class="app-modal-bg" id="addFormModal">
+              <div class="app-modal">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong id="addFormTitle">👤 إضافة زبون</strong>
+                  <button class="app-icon-btn" style="width:auto;padding:0 8px;font-size:0.7rem;" onclick="alert('يستورد الاسم والرقم مباشرة من جهات اتصال جوالك!')">📇 من جهات الاتصال</button>
+                </div>
+                <input class="app-input" id="fName" placeholder="الاسم الكامل *" style="margin-bottom:8px;" />
+                <input class="app-input" id="fPhone" placeholder="رقم الجوال (مثال: 0599123456)" style="margin-bottom:8px;" />
+                <input class="app-input" id="fAmount" type="number" placeholder="المبلغ المبدئي (مثال: 50)" style="margin-bottom:8px;" />
+                <label class="app-label">موعد السداد المتوقع (اختياري للتنبيهات)</label>
+                <input class="app-input" type="date" id="fDate" style="margin-bottom:12px;" />
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button class="pdf-btn-save" id="savePersonBtn">حفظ</button>
+                  <button class="pdf-btn-close" onclick="closeAppModal('addFormModal')">إلغاء</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- نافذة: كشف حساب تفصيلي PDF -->
+            <div class="app-modal-bg" id="pdfSheetModal">
+              <div class="app-modal">
+                <div style="font-weight:800;font-size:0.95rem;margin-bottom:6px;">📄 كشف حساب تفصيلي</div>
+                <div class="seg-tabs" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:6px;">
+                  <button class="seg-btn active" data-pdftab="active">الأرصدة النشطة</button>
+                  <button class="seg-btn" data-pdftab="debts">ديون اليوم</button>
+                  <button class="seg-btn" data-pdftab="pays">دفعات اليوم</button>
+                </div>
+                <div class="pdf-sheet" id="pdfSheetContent"></div>
+                <div class="pdf-btn-row">
+                  <button class="pdf-btn-save" onclick="alert('داخل التطبيق يتم حفظ ملف PDF مباشرة على جهازك!')">💾 حفظ PDF</button>
+                  <button class="pdf-btn-share" onclick="alert('داخل التطبيق تتم مشاركة ملف PDF عبر واتساب بضغطة زر!')">📤 مشاركة PDF</button>
+                  <button class="pdf-btn-close" onclick="closeAppModal('pdfSheetModal')">إغلاق</button>
+                </div>
+              </div>
+            </div>
+
           </div>
-        </div>
-
-        <!-- لوحة التحكم الجانبية للديمو -->
-        <div class="demo-controls">
-          <h3>تحكم في المعاينة الحية</h3>
-          <p>يمكنك تجربة المظهر (الثيمات الأربعة الحقيقية في التطبيق)، أو إضافة زبون/تاجر تجريبي ومشاهدة الأرصدة تتغير لحظياً:</p>
-
-          <div class="theme-swatches">
-            <button class="swatch active" data-theme="">زمردي (افتراضي)</button>
-            <button class="swatch" data-theme="theme-royal">ملكي</button>
-            <button class="swatch" data-theme="theme-purple">بنفسجي</button>
-            <button class="swatch" data-theme="theme-light">نهاري</button>
-          </div>
-
-          <h3 style="font-size:1.05rem;">إضافة دين أو دفعة تجريبية</h3>
-          <div class="quick-add">
-            <input type="text" id="newName" placeholder="الاسم (مثلاً: أحمد سالم)" />
-            <input type="number" id="newAmount" placeholder="المبلغ بالشيكل" min="1" />
-            <select id="newType">
-              <option value="customers">زبون (لك عنده دين)</option>
-              <option value="suppliers">تاجر (عليك له مستحق)</option>
-            </select>
-            <button class="btn btn-primary" style="padding:10px;" id="addEntryBtn">+ إضافة للحساب</button>
-          </div>
-
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-            <button class="btn btn-outline" id="openPdfBtn2">📄 معاينة كشف PDF الحقيقي</button>
-            <a class="btn btn-primary" href="https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk">⬇ حمّل التطبيق الكامل</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ابدأ في 3 خطوات -->
-  <section id="quickstart">
-    <div class="container">
-      <div class="section-title">
-        <h2>ابدأ في 3 خطوات بسيطة</h2>
-        <p>لا يحتاج أي خبرة محاسبية — كل شيء جاهز في أقل من دقيقة</p>
-      </div>
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-num">1</div>
-          <h3>حمّل التطبيق وثبّته</h3>
-          <p>نزّل ملف APK مباشرة للأندرويد، أو افتح صفحة الآيفون وثبّته على الشاشة الرئيسية.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">2</div>
-          <h3>أضف الزبائن والتجار</h3>
-          <p>استورد الاسم والرقم مباشرة من جهات الاتصال، مع فصل كامل بين من لك عندهم ومن عليك لهم.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">3</div>
-          <h3>سجّل الديون وأرسل الكشوفات</h3>
-          <p>اطبع أو شارك كشوفات PDF وأرسل تذكيرات واتساب جاهزة بضغطة زر مع رقم محفظة جوال باي.</p>
         </div>
       </div>
     </div>
@@ -1052,141 +539,18 @@
   <!-- مقارنة -->
   <section id="compare">
     <div class="container">
-      <div class="section-title">
-        <h2>الدفتر الورقي أم تطبيق ديوني؟</h2>
-        <p>مقارنة سريعة توضّح لك الفرق في تنظيم حسابات محلك يومياً</p>
-      </div>
+      <div class="section-title"><h2>الدفتر الورقي أم تطبيق ديوني؟</h2></div>
       <div class="compare-wrap">
         <table class="compare-table">
-          <thead>
-            <tr>
-              <th>المعيار</th>
-              <th>الدفتر الورقي</th>
-              <th class="app-col">تطبيق ديوني</th>
-            </tr>
-          </thead>
+          <thead><tr><th>المعيار</th><th>الدفتر الورقي</th><th class="app-col">تطبيق ديوني</th></tr></thead>
           <tbody>
-            <tr>
-              <td>خطر الضياع أو التلف</td>
-              <td class="bad">✗ سهل يضيع أو يتبلل أو يتمزق</td>
-              <td class="good">✓ محفوظ برمز PIN ونسخ احتياطي Drive / JSON</td>
-            </tr>
-            <tr>
-              <td>العمل بدون إنترنت</td>
-              <td>يعمل ورقياً فقط</td>
-              <td class="good">✓ يعمل بدون إنترنت بالكامل</td>
-            </tr>
-            <tr>
-              <td>إصدار كشف حساب للزبون</td>
-              <td class="bad">✗ كتابة وحساب يدوي وتأخير</td>
-              <td class="good">✓ كشف PDF جاهز ومرتب بضغطة زر</td>
-            </tr>
-            <tr>
-              <td>تذكير الزبائن بالدفع</td>
-              <td class="bad">✗ مكالمات وإحراج ومتابعة متعبة</td>
-              <td class="good">✓ رسالة واتساب جاهزة مع رقم جوال باي</td>
-            </tr>
-            <tr>
-              <td>الخصوصية أمام الزبائن</td>
-              <td class="bad">✗ أي شخص يرى صفحات الدفتر</td>
-              <td class="good">✓ زر العين لإخفاء الأرقام فوراً</td>
-            </tr>
+            <tr><td>خطر الضياع أو التلف</td><td class="bad">✗ سهل يضيع أو يتبلل</td><td class="good">✓ قفل PIN ونسخ احتياطي Drive / JSON</td></tr>
+            <tr><td>العمل بدون إنترنت</td><td>ورقياً فقط</td><td class="good">✓ يعمل بدون إنترنت بالكامل</td></tr>
+            <tr><td>كشف حساب PDF</td><td class="bad">✗ حساب وكتابة يدوية</td><td class="good">✓ جاهز ومرتب بضغطة زر</td></tr>
+            <tr><td>تذكير واتساب</td><td class="bad">✗ إحراج ومكالمات</td><td class="good">✓ رسالة جاهزة مع رقم جوال باي</td></tr>
+            <tr><td>الخصوصية</td><td class="bad">✗ أي شخص يرى الدفتر</td><td class="good">✓ زر العين لإخفاء الأرقام</td></tr>
           </tbody>
         </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- قسم الميزات فوق كل صورة -->
-  <section id="features-shots">
-    <div class="container">
-      <div class="section-title">
-        <h2>كل ميزات التطبيق مع صورها الحقيقية</h2>
-        <p>شاهد كل ميزة فوق صورتها المباشرة من داخل تطبيق ديوني</p>
-      </div>
-
-      <div class="showcase-grid">
-        <div class="showcase-card">
-          <div class="card-features">
-            <h3>التقارير والملخص العام</h3>
-            <ul>
-              <li>إجمالي ديون الزبائن (لك) ومستحقات التجار (عليك)</li>
-              <li>الرصيد الصافي للمحل وسجل آخر الحركات</li>
-              <li>زر كشف شامل PDF وزر العين لإخفاء الأرقام</li>
-            </ul>
-          </div>
-          <div class="card-image">
-            <img src="screenshots/screenshots/photo_13_2026-12-22_09-18-15.jpg" alt="التقارير والملخص العام" loading="lazy" />
-          </div>
-        </div>
-
-        <div class="showcase-card">
-          <div class="card-features">
-            <h3>ملخص الأرصدة النشطة (PDF)</h3>
-            <ul>
-              <li>جدول مقارن يجمع الزبائن والتجار معاً</li>
-              <li>إظهار اسم المحل وتاريخ التقرير</li>
-              <li>حفظ ومشاركة PDF بضغطة زر</li>
-            </ul>
-          </div>
-          <div class="card-image">
-            <img src="screenshots/screenshots/photo_9_2026-12-22_09-18-15.jpg" alt="ملخص الأرصدة النشطة PDF" loading="lazy" />
-          </div>
-        </div>
-
-        <div class="showcase-card">
-          <div class="card-features">
-            <h3>كشف ديون اليوم (PDF)</h3>
-            <ul>
-              <li>عرض ديون اليوم للزبائن والتجار مع الإجمالي</li>
-              <li>تفاصيل الاسم، البيان، والمبلغ</li>
-            </ul>
-          </div>
-          <div class="card-image">
-            <img src="screenshots/screenshots/photo_15_2026-12-22_09-18-15.jpg" alt="كشف ديون اليوم PDF" loading="lazy" />
-          </div>
-        </div>
-
-        <div class="showcase-card">
-          <div class="card-features">
-            <h3>كشف دفعات اليوم (PDF)</h3>
-            <ul>
-              <li>عرض دفعات اليوم للزبائن ومرتجعات التجار</li>
-              <li>حفظ ومشاركة فورية بضغطة زر</li>
-            </ul>
-          </div>
-          <div class="card-image">
-            <img src="screenshots/screenshots/photo_16_2026-12-22_09-18-15.jpg" alt="كشف دفعات اليوم PDF" loading="lazy" />
-          </div>
-        </div>
-
-        <div class="showcase-card">
-          <div class="card-features">
-            <h3>الألوان التفاعلية وإعدادات المحل</h3>
-            <ul>
-              <li>4 مظاهر للواجهة: زمردي، ملكي، بنفسجي، نهاري</li>
-              <li>تخصيص اسم المحل، الشعار، وعملة الحسابات</li>
-              <li>رقم محفظة جوال باي (Jawwal Pay) للتحويل</li>
-            </ul>
-          </div>
-          <div class="card-image">
-            <img src="screenshots/screenshots/photo_12_2026-12-22_09-18-15.jpg" alt="الألوان التفاعلية للتطبيق" loading="lazy" />
-          </div>
-        </div>
-
-        <div class="showcase-card">
-          <div class="card-features">
-            <h3>النسخ الاحتياطي والمزامنة</h3>
-            <ul>
-              <li>حفظ نسخة احتياطية على Google Drive وملف JSON</li>
-              <li>استعادة نسخة احتياطية في أي وقت</li>
-              <li>إغلاق السنة واستعراض الأرشيف</li>
-            </ul>
-          </div>
-          <div class="card-image">
-            <img src="screenshots/screenshots/photo_18_2026-12-22_09-18-15.jpg" alt="النسخ الاحتياطي" loading="lazy" />
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -1194,53 +558,14 @@
   <!-- آراء المستخدمين -->
   <section id="reviews">
     <div class="container">
-      <div class="section-title">
-        <h2>آراء أصحاب المحلات في تطبيق ديوني</h2>
-        <p>تجارب من أصحاب بقالات، نقط شحن، ومحلات تجارية</p>
-      </div>
+      <div class="section-title"><h2>آراء أصحاب المحلات في تطبيق ديوني</h2></div>
       <div class="reviews-grid">
-        <div class="review-card">
-          <div>
-            <div class="stars">★★★★★</div>
-            <p class="review-text">"والله ريّحني من وجع راس الدفاتر الورقية. قبل كان يضيع عليّ مبالغ لأني أنسى أسجل أو الدفتر يتبلل، هلق كل شي مرتب وبشتغل بدون نت وبطلع كشف PDF بثانية."</p>
-          </div>
-          <div class="reviewer"><div class="avatar">أ</div><div class="reviewer-info"><strong>أبو محمد النجار</strong><span>صاحب بقالة وسوبرماركت</span></div></div>
-        </div>
-        <div class="review-card">
-          <div>
-            <div class="stars">★★★★★</div>
-            <p class="review-text">"أكثر ميزة عجبتني إنه بيفصل بين ديون الزبائن ومستحقات التجار. بضغطة زر بشوف الرصيد الصافي وآخر الحركات."</p>
-          </div>
-          <div class="reviewer"><div class="avatar">م</div><div class="reviewer-info"><strong>محمود أبو شعر</strong><span>صاحب نقطة شحن جوالات</span></div></div>
-        </div>
-        <div class="review-card">
-          <div>
-            <div class="stars">★★★★★</div>
-            <p class="review-text">"إرسال تذكير واتساب جاهز وفيه رقم محفظة جوال باي لحالها بتوفر علينا إحراج ومكالمات كثيرة."</p>
-          </div>
-          <div class="reviewer"><div class="avatar">خ</div><div class="reviewer-info"><strong>خالد الغلبان</strong><span>تاجر خضروات وفواكه</span></div></div>
-        </div>
-        <div class="review-card">
-          <div>
-            <div class="stars">★★★★★</div>
-            <p class="review-text">"التطبيق خفيف جداً على الجوال وما بيحتاج إنترنت، وكمان زر إخفاء الأرقام بالعين ممتاز أمام الزبائن."</p>
-          </div>
-          <div class="reviewer"><div class="avatar">ي</div><div class="reviewer-info"><strong>يوسف قديح</strong><span>صاحب بسطة دخان</span></div></div>
-        </div>
-        <div class="review-card">
-          <div>
-            <div class="stars">★★★★★</div>
-            <p class="review-text">"كلمة السر PIN والنسخ الاحتياطي على Google Drive طمنوني إن حساباتي مستحيل تضيع."</p>
-          </div>
-          <div class="reviewer"><div class="avatar">ع</div><div class="reviewer-info"><strong>عمر شبير</strong><span>صاحب محل أدوات منزلية</span></div></div>
-        </div>
-        <div class="review-card">
-          <div>
-            <div class="stars">★★★★★</div>
-            <p class="review-text">"التصميم سهل وبسيط وتقدر تغير الألوان وتحط اسم محلك على الكشوفات. شغل مرتب جداً."</p>
-          </div>
-          <div class="reviewer"><div class="avatar">س</div><div class="reviewer-info"><strong>سامي عوكل</strong><span>صاحب محل ملابس وأحذية</span></div></div>
-        </div>
+        <div class="review-card"><div><div class="stars">★★★★★</div><p>"ريّحني من وجع راس الدفاتر الورقية، كل شي مرتب وبشتغل بدون نت وبطلع كشف PDF بثانية."</p></div><div class="reviewer"><div class="avatar">أ</div><div><strong>أبو محمد النجار</strong><br><small>صاحب بقالة وسوبرماركت</small></div></div></div>
+        <div class="review-card"><div><div class="stars">★★★★★</div><p>"بيفصل بين ديون الزبائن ومستحقات التجار، بضغطة زر بشوف الرصيد الصافي."</p></div><div class="reviewer"><div class="avatar">م</div><div><strong>محمود أبو شعر</strong><br><small>صاحب نقطة شحن جوالات</small></div></div></div>
+        <div class="review-card"><div><div class="stars">★★★★★</div><p>"تذكير واتساب جاهز مع رقم محفظة جوال باي وفر علينا إحراج ومكالمات كثيرة."</p></div><div class="reviewer"><div class="avatar">خ</div><div><strong>خالد الغلبان</strong><br><small>تاجر خضروات وفواكه</small></div></div></div>
+        <div class="review-card"><div><div class="stars">★★★★★</div><p>"التطبيق خفيف جداً وزر إخفاء الأرقام بالعين ممتاز أمام الزبائن."</p></div><div class="reviewer"><div class="avatar">ي</div><div><strong>يوسف قديح</strong><br><small>صاحب بسطة دخان</small></div></div></div>
+        <div class="review-card"><div><div class="stars">★★★★★</div><p>"كلمة السر PIN والنسخ الاحتياطي على Google Drive طمنوني على حساباتي."</p></div><div class="reviewer"><div class="avatar">ع</div><div><strong>عمر شبير</strong><br><small>صاحب محل أدوات منزلية</small></div></div></div>
+        <div class="review-card"><div><div class="stars">★★★★★</div><p>"تصميم سهل وبسيط وتقدر تغير الألوان وتحط اسم محلك على الكشوفات."</p></div><div class="reviewer"><div class="avatar">س</div><div><strong>سامي عوكل</strong><br><small>صاحب محل ملابس وأحذية</small></div></div></div>
       </div>
     </div>
   </section>
@@ -1248,23 +573,11 @@
   <!-- الأسئلة الشائعة -->
   <section id="faq">
     <div class="container">
-      <div class="section-title">
-        <h2>الأسئلة الشائعة</h2>
-        <p>إجابات سريعة على أكثر ما يسأله أصحاب المحلات</p>
-      </div>
+      <div class="section-title"><h2>الأسئلة الشائعة</h2></div>
       <div class="faq-list">
-        <details class="faq-item" open>
-          <summary>هل التطبيق يحتاج إلى إنترنت؟</summary>
-          <p>لا، تطبيق ديوني يعمل بدون إنترنت بالكامل لتسجيل الديون والدفعات وإصدار كشوفات PDF. تحتاج الإنترنت فقط عند إرسال واتساب أو رفع نسخة احتياطية على Google Drive.</p>
-        </details>
-        <details class="faq-item">
-          <summary>ماذا يحدث لو تم عمل فورمات للجوال أو تعطل؟</summary>
-          <p>يمكنك حفظ نسخة احتياطية على Google Drive أو كملف JSON على جهازك في أي وقت، واستعادتها أو التواصل مع الإدارة عبر واتساب لمساعدتك.</p>
-        </details>
-        <details class="faq-item">
-          <summary>كيف أشغّل التطبيق على الآيفون؟</summary>
-          <p>اضغط على زر «تحميل / تشغيل للآيفون» في أعلى الصفحة لفتح صفحة التثبيت الخاصة بالآيفون مع شرح إضافة الأيقونة للشاشة الرئيسية.</p>
-        </details>
+        <details class="faq-item" open><summary>هل التطبيق يحتاج إلى إنترنت؟</summary><p>لا، تطبيق ديوني يعمل بدون إنترنت بالكامل. تحتاج الإنترنت فقط عند إرسال واتساب أو رفع نسخة احتياطية على Google Drive.</p></details>
+        <details class="faq-item"><summary>ماذا يحدث لو تم عمل فورمات للجوال أو تعطل؟</summary><p>يمكنك حفظ نسخة احتياطية على Google Drive أو ملف JSON واستعادتها، أو التواصل مع الإدارة عبر واتساب.</p></details>
+        <details class="faq-item"><summary>كيف أشغّل التطبيق على الآيفون؟</summary><p>اضغط على زر «تحميل / تشغيل للآيفون» بالأعلى لفتح صفحة التثبيت الخاصة بالآيفون.</p></details>
       </div>
     </div>
   </section>
@@ -1272,254 +585,195 @@
   <!-- فيديوهات الشرح -->
   <section id="videos">
     <div class="container">
-      <div class="section-title">
-        <h2>فيديوهات شرح تطبيق ديوني</h2>
-        <p>شاهد الشرح العملي خطوة بخطوة</p>
-      </div>
+      <div class="section-title"><h2>فيديوهات شرح تطبيق ديوني</h2></div>
       <div class="videos-grid">
-        <div class="video-card">
-          <h3>الجزء الأول — شرح التطبيق</h3>
-          <div class="video-frame"><iframe src="https://www.youtube.com/embed/am1mkkldVFY" allowfullscreen></iframe></div>
-        </div>
-        <div class="video-card">
-          <h3>الجزء الثاني — شرح التطبيق</h3>
-          <div class="video-frame"><iframe src="https://www.youtube.com/embed/7O9_DG-uS0k" allowfullscreen></iframe></div>
-        </div>
-        <div class="video-card">
-          <h3>الجزء الثالث — شرح التطبيق</h3>
-          <div class="video-frame"><iframe src="https://www.youtube.com/embed/AofjFpY7Pkc" allowfullscreen></iframe></div>
-        </div>
+        <div class="video-card"><h3>الجزء الأول — شرح التطبيق</h3><div class="video-frame"><iframe src="https://www.youtube.com/embed/am1mkkldVFY" allowfullscreen></iframe></div></div>
+        <div class="video-card"><h3>الجزء الثاني — شرح التطبيق</h3><div class="video-frame"><iframe src="https://www.youtube.com/embed/7O9_DG-uS0k" allowfullscreen></iframe></div></div>
+        <div class="video-card"><h3>الجزء الثالث — شرح التطبيق</h3><div class="video-frame"><iframe src="https://www.youtube.com/embed/AofjFpY7Pkc" allowfullscreen></iframe></div></div>
       </div>
     </div>
   </section>
 
-  <!-- نافذة معاينة كشف PDF الحقيقي -->
-  <div class="modal-backdrop" id="pdfModal">
-    <div class="pdf-modal">
-      <div class="pdf-head">
-        <h3>📄 معاينة كشف حساب حقيقي من تطبيق ديوني — خضروات وفواكه (22-12-2026)</h3>
-        <button class="d-icon-btn" id="closePdfBtn" style="background:#1f2937;color:#fff;">✕</button>
-      </div>
-      <div class="pdf-tabs">
-        <button class="pdf-tab active" data-pdf="summary">ملخص الأرصدة النشطة</button>
-        <button class="pdf-tab" data-pdf="todayDebts">ديون اليوم</button>
-        <button class="pdf-tab" data-pdf="todayPayments">دفعات اليوم</button>
-      </div>
-      <div class="pdf-body" id="pdfBody"></div>
-    </div>
-  </div>
-
-  <!-- الفوتر -->
   <footer>
     <div class="container">
       <p>جميع الحقوق محفوظة © 2026 <strong>تطبيق ديوني</strong> • تطوير <strong>المهندس عبد الرحمن حجازي</strong></p>
-      <div class="footer-wa">
-        <a class="btn btn-whatsapp" href="https://wa.me/972598772126" target="_blank" rel="noopener">💬 تواصل مع المهندس عبد الرحمن عبر واتساب</a>
-      </div>
+      <div class="footer-wa"><a class="btn btn-whatsapp" href="https://wa.me/972598772126" target="_blank" rel="noopener">💬 تواصل عبر واتساب</a></div>
     </div>
   </footer>
 
-  <a class="wa-float" href="https://wa.me/972598772126" target="_blank" rel="noopener">
-    <span>💬</span><span class="wa-label">واتساب</span>
-  </a>
+  <a class="wa-float" href="https://wa.me/972598772126" target="_blank" rel="noopener"><span>💬</span><span class="wa-label">واتساب</span></a>
 
   <script>
     const state = {
       hidden: false,
-      activeTab: "customers",
+      currency: "₪",
+      shopName: "خضروات وفواكه",
+      peopleTab: "customers",
+      addType: "customers",
       customers: [
-        { name: "أبو وائل الهمص", amount: 181, note: "رصيد نشط" },
-        { name: "أبو عنان", amount: 102, note: "رصيد نشط" },
-        { name: "أبو توفيق", amount: 87, note: "رصيد نشط" },
-        { name: "تحسين أبوطه", amount: 58, note: "رصيد نشط" },
-        { name: "أبو عاهد الهندي", amount: 46, note: "رصيد نشط" },
-        { name: "فاطمة أبورخية", amount: 42, note: "رصيد نشط" },
-        { name: "زهير", amount: 41, note: "الخال" },
-        { name: "أحمد عرفات نيلون", amount: 40, note: "رصيد نشط" },
-        { name: "حامد الهمص", amount: 40, note: "رصيد نشط" },
-        { name: "أحمد الأزرق", amount: 19, note: "رصيد نشط" },
-        { name: "ياسر أبو أحمد", amount: 15, note: "رصيد نشط" },
-        { name: "بلال مسمح", amount: 15, note: "رصيد نشط" },
-        { name: "محمد الهندي", amount: 14, note: "رصيد نشط" },
-        { name: "رائد الهندي", amount: 9, note: "رصيد نشط" },
-        { name: "علاء شاكر", amount: 9, note: "رصيد نشط" },
-        { name: "معاذ الغلبان", amount: 8, note: "رصيد نشط" },
-        { name: "يوسف", amount: 7, note: "رصيد نشط" },
-        { name: "سامية لبريم", amount: 6, note: "رصيد نشط" },
-        { name: "وسام أبو ربيع", amount: 6, note: "رصيد نشط" },
-        { name: "ميسرة سالم", amount: 3, note: "رصيد نشط" }
+        { name: "أبو وائل الهمص", amount: 181, phone: "0599112233" },
+        { name: "أبو عنان", amount: 102, phone: "0599223344" },
+        { name: "أبو توفيق", amount: 87, phone: "0599334455" },
+        { name: "خالد الغلبان", amount: 80, phone: "0599445566" },
+        { name: "تحسين أبو طه", amount: 58, phone: "" },
+        { name: "أبو عاهد الهندي", amount: 46, phone: "" }
       ],
       suppliers: [
-        { name: "يوسف مسمح", amount: 105, note: "مستحقات تاجر" },
-        { name: "أسامة عمران", amount: 100, note: "بضاعة" },
-        { name: "عبد الرحمن", amount: 66, note: "شغل اليوم" },
-        { name: "محمد سمور", amount: 24, note: "مستحقات تاجر" },
-        { name: "ناهض عوكل", amount: 20, note: "مستحقات تاجر" },
-        { name: "محمد قديح", amount: 20, note: "بضاعة" },
-        { name: "محمد أيمن 15", amount: 19, note: "بضاعة" },
-        { name: "رزق", amount: 16, note: "مستحقات تاجر" },
-        { name: "بلال سمور", amount: 14, note: "مستحقات تاجر" },
-        { name: "أنس", amount: 8, note: "مستحقات تاجر" }
+        { name: "يوسف مسمح", amount: 200, phone: "0599556677" },
+        { name: "عبد الرحمن", amount: 73, phone: "0598772126" },
+        { name: "محمد قديح", amount: 30, phone: "" },
+        { name: "محمد سمور", amount: 24, phone: "" },
+        { name: "ناهض عوكل", amount: 20, phone: "" },
+        { name: "رزق", amount: 16, phone: "" }
+      ],
+      recent: [
+        { name: "بلال شبير", amount: "-70", date: "2026-12-21 • 12:35 م" },
+        { name: "عبد الرحمن", amount: "-5", date: "2026-12-21 • 12:34 م" },
+        { name: "أحمد شاكر", amount: "-17", date: "2026-12-21 • 12:34 م" }
       ]
     };
 
-    const fmt = (n) => state.hidden ? "••••" : `${n} ₪`;
+    const fmt = (n) => state.hidden ? "••••" : `${n} ${state.currency}`;
 
-    function renderDemo() {
-      const sumC = state.customers.reduce((a, b) => a + b.amount, 0);
-      const sumS = state.suppliers.reduce((a, b) => a + b.amount, 0);
-      document.getElementById("sumCustomers").textContent = fmt(sumC);
-      document.getElementById("sumSuppliers").textContent = fmt(sumS);
-      document.getElementById("sumNet").textContent = fmt(sumC - sumS);
+    function renderAll() {
+      document.getElementById("headerShopName").textContent = state.shopName;
+      const sumC = 768 + state.customers.slice(6).reduce((a, b) => a + b.amount, 0);
+      const sumS = 399 + state.suppliers.slice(6).reduce((a, b) => a + b.amount, 0);
+      document.getElementById("rCust").textContent = fmt(sumC);
+      document.getElementById("rSupp").textContent = fmt(sumS);
+      document.getElementById("rToday").textContent = fmt(7);
+      document.getElementById("rNet").textContent = fmt(sumC - sumS);
 
-      const list = document.getElementById("demoList");
-      const data = state[state.activeTab];
-      list.innerHTML = data.map(item => `
-        <div class="d-item">
-          <div>
-            <div class="d-item-name">${item.name}</div>
-            <div class="d-item-note">${item.note}</div>
-          </div>
-          <div class="d-item-amt" style="color:${state.activeTab === 'customers' ? 'var(--d-debt)' : 'var(--d-pay)'}">
-            ${fmt(item.amount)}
-          </div>
+      document.getElementById("recentTxList").innerHTML = state.recent.map(t => `
+        <div class="tx-item">
+          <div><div class="tx-name">${t.name}</div><div class="tx-meta">🕒 ${t.date}</div></div>
+          <div class="tx-amt" style="color:var(--a-pay)">${state.hidden ? "••••" : t.amount + " " + state.currency}</div>
+        </div>
+      `).join("");
+
+      const q = (document.getElementById("peopleSearch").value || "").trim();
+      const list = state[state.peopleTab].filter(p => !q || p.name.includes(q) || (p.phone || "").includes(q));
+      document.getElementById("peopleList").innerHTML = list.map(p => `
+        <div class="tx-item">
+          <div><div class="tx-name">${p.name}</div><div class="tx-meta">${p.phone || "بدون رقم"}</div></div>
+          <div class="tx-amt" style="color:${state.peopleTab === 'customers' ? 'var(--a-debt)' : 'var(--a-supplier)'}">${fmt(p.amount)}</div>
         </div>
       `).join("");
     }
 
-    document.getElementById("toggleEye").addEventListener("click", () => {
-      state.hidden = !state.hidden;
-      renderDemo();
-    });
-
-    document.querySelectorAll(".d-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".d-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.activeTab = btn.dataset.tab;
-        renderDemo();
-      });
-    });
-
-    document.querySelectorAll(".swatch").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".swatch").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const screen = document.getElementById("demoScreen");
-        screen.className = "phone-screen " + btn.dataset.theme;
-      });
-    });
-
-    document.getElementById("addEntryBtn").addEventListener("click", () => {
-      const name = document.getElementById("newName").value.trim();
-      const amount = parseInt(document.getElementById("newAmount").value, 10);
-      const type = document.getElementById("newType").value;
-      if (!name || !amount || amount <= 0) return;
-      state[type].unshift({ name, amount, note: "إضافة تجريبية الآن" });
-      state.activeTab = type;
-      document.querySelectorAll(".d-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === type));
-      document.getElementById("newName").value = "";
-      document.getElementById("newAmount").value = "";
-      renderDemo();
-    });
-
-    document.getElementById("fabAdd").addEventListener("click", () => {
-      document.getElementById("newName").focus();
-    });
-
-    const pdfTemplates = {
-      summary: `
-        <h4>الزبائن (عليهم دين)</h4>
-        <table>
-          <thead><tr><th>الاسم</th><th>المبلغ</th></tr></thead>
-          <tbody>
-            ${state.customers.map(c => `<tr><td>${c.name}</td><td>${c.amount} ₪</td></tr>`).join("")}
-            <tr class="pdf-total"><td>المجموع</td><td>748 ₪</td></tr>
-          </tbody>
-        </table>
-        <h4>التجار (مستحقات)</h4>
-        <table>
-          <thead><tr><th>اسم التاجر</th><th>المبلغ</th></tr></thead>
-          <tbody>
-            ${state.suppliers.map(s => `<tr><td>${s.name}</td><td>${s.amount} ₪</td></tr>`).join("")}
-            <tr class="pdf-total"><td>المجموع</td><td>392 ₪</td></tr>
-          </tbody>
-        </table>
-      `,
-      todayDebts: `
-        <h4>ديون اليوم - الزبائن</h4>
-        <table>
-          <thead><tr><th>اسم الزبون</th><th>البيان</th><th>المبلغ</th></tr></thead>
-          <tbody>
-            <tr><td>فاطمة أبورخية</td><td>—</td><td>6 ₪</td></tr>
-            <tr><td>أحمد الأزرق</td><td>—</td><td>19 ₪</td></tr>
-            <tr><td>حامد الهمص</td><td>—</td><td>30 ₪</td></tr>
-            <tr><td>معاذ الغلبان</td><td>—</td><td>8 ₪</td></tr>
-            <tr><td>أحمد عامر</td><td>—</td><td>18 ₪</td></tr>
-            <tr><td>زهير</td><td>الخال</td><td>10 ₪</td></tr>
-            <tr><td>ياسر أبو أحمد</td><td>—</td><td>15 ₪</td></tr>
-            <tr><td>أحمد عرفات نيلون</td><td>—</td><td>34 ₪</td></tr>
-            <tr class="pdf-total"><td colspan="2">إجمالي ديون الزبائن اليوم</td><td>143 ₪</td></tr>
-          </tbody>
-        </table>
-        <h4>ديون فواتير اليوم - التجار</h4>
-        <table>
-          <thead><tr><th>اسم التاجر</th><th>البيان</th><th>المبلغ</th></tr></thead>
-          <tbody>
-            <tr><td>محمد أيمن 15</td><td>بضاعة</td><td>15 ₪</td></tr>
-            <tr><td>محمد قديح</td><td>بضاعة</td><td>20 ₪</td></tr>
-            <tr><td>عبد الرحمن</td><td>شغل اليوم</td><td>7 ₪</td></tr>
-            <tr><td>أسامة عمران</td><td>بضاعة</td><td>100 ₪</td></tr>
-            <tr class="pdf-total"><td colspan="2">إجمالي ديون التجار اليوم</td><td>142 ₪</td></tr>
-          </tbody>
-        </table>
-      `,
-      todayPayments: `
-        <h4>دفعات اليوم - الزبائن</h4>
-        <table>
-          <thead><tr><th>اسم الزبون</th><th>البيان</th><th>المبلغ</th></tr></thead>
-          <tbody>
-            <tr><td>يوسف الهمص</td><td>دفعة</td><td>30 ₪</td></tr>
-            <tr><td>خليل محمد القهوجي</td><td>دفعة</td><td>25 ₪</td></tr>
-            <tr><td>خالد الغلبان</td><td>دفعة</td><td>80 ₪</td></tr>
-            <tr><td>أحمد عامر</td><td>دفعة</td><td>18 ₪</td></tr>
-            <tr class="pdf-total"><td colspan="2">إجمالي دفعات الزبائن اليوم</td><td>153 ₪</td></tr>
-          </tbody>
-        </table>
-        <h4>دفعات اليوم - التجار</h4>
-        <table>
-          <thead><tr><th>اسم التاجر</th><th>البيان</th><th>المبلغ</th></tr></thead>
-          <tbody>
-            <tr><td>محمد أيمن 15</td><td>دفعة مرتجع</td><td>10 ₪</td></tr>
-            <tr><td>يوسف مسمح</td><td>دفعة مرتجع</td><td>95 ₪</td></tr>
-            <tr><td>ياسر عمران</td><td>دفعة مرتجع</td><td>30 ₪</td></tr>
-            <tr><td>عبد الرحمن</td><td>دفعة مرتجع</td><td>14 ₪</td></tr>
-            <tr><td>محمد قديح</td><td>دفعة مرتجع</td><td>30 ₪</td></tr>
-            <tr class="pdf-total"><td colspan="2">إجمالي دفعات التجار اليوم</td><td>179 ₪</td></tr>
-          </tbody>
-        </table>
-      `
-    };
-
-    function openPdf(tab = "summary") {
-      document.getElementById("pdfModal").classList.add("open");
-      document.getElementById("pdfBody").innerHTML = pdfTemplates[tab];
-      document.querySelectorAll(".pdf-tab").forEach(b => b.classList.toggle("active", b.dataset.pdf === tab));
+    function switchView(id) {
+      document.querySelectorAll(".app-view").forEach(v => v.classList.toggle("active", v.id === id));
+      document.querySelectorAll(".bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
     }
 
-    document.getElementById("openPdfBtn").addEventListener("click", () => openPdf("summary"));
-    document.getElementById("openPdfBtn2").addEventListener("click", () => openPdf("summary"));
-    document.getElementById("closePdfBtn").addEventListener("click", () => {
-      document.getElementById("pdfModal").classList.remove("open");
-    });
-    document.getElementById("pdfModal").addEventListener("click", (e) => {
-      if (e.target.id === "pdfModal") e.target.classList.remove("open");
-    });
-    document.querySelectorAll(".pdf-tab").forEach(btn => {
-      btn.addEventListener("click", () => openPdf(btn.dataset.pdf));
+    function closeAppModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    document.querySelectorAll(".bnav-btn").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+    document.getElementById("topSettings").addEventListener("click", () => switchView("view-settings"));
+    document.getElementById("topPalette").addEventListener("click", () => switchView("view-settings"));
+    document.getElementById("topEye").addEventListener("click", () => { state.hidden = !state.hidden; renderAll(); });
+    document.getElementById("peopleSearch").addEventListener("input", renderAll);
+
+    document.querySelectorAll("[data-ptab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-ptab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.peopleTab = btn.dataset.ptab;
+        renderAll();
+      });
     });
 
-    renderDemo();
+    // Themes & color pairs
+    let curTheme = "", curPair = "";
+    const applyScreenClass = () => document.getElementById("appScreen").className = `app-screen ${curTheme} ${curPair}`;
+    document.querySelectorAll("[data-th]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-th]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); curTheme = b.dataset.th; applyScreenClass();
+    }));
+    document.querySelectorAll("[data-pair]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-pair]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); curPair = b.dataset.pair; applyScreenClass();
+    }));
+    document.getElementById("shopNameInput").addEventListener("input", (e) => { state.shopName = e.target.value || "خضروات وفواكه"; renderAll(); });
+    document.getElementById("currencyInput").addEventListener("change", (e) => { state.currency = e.target.value; renderAll(); });
+
+    // Add choice & form
+    document.getElementById("openAddChoiceBtn").addEventListener("click", () => document.getElementById("addChoiceModal").classList.add("open"));
+    document.getElementById("pickCustomer").addEventListener("click", () => {
+      state.addType = "customers";
+      document.getElementById("addFormTitle").textContent = "👤 إضافة زبون";
+      closeAppModal("addChoiceModal");
+      document.getElementById("addFormModal").classList.add("open");
+    });
+    document.getElementById("pickSupplier").addEventListener("click", () => {
+      state.addType = "suppliers";
+      document.getElementById("addFormTitle").textContent = "🚚 إضافة تاجر";
+      closeAppModal("addChoiceModal");
+      document.getElementById("addFormModal").classList.add("open");
+    });
+    document.getElementById("savePersonBtn").addEventListener("click", () => {
+      const name = document.getElementById("fName").value.trim();
+      const phone = document.getElementById("fPhone").value.trim();
+      const amount = parseInt(document.getElementById("fAmount").value, 10) || 0;
+      if (!name) return alert("يرجى إدخال الاسم الكامل");
+      state[state.addType].push({ name, amount, phone });
+      if (amount > 0) state.recent.unshift({ name, amount: `+${amount}`, date: "الآن" });
+      document.getElementById("fName").value = "";
+      document.getElementById("fPhone").value = "";
+      document.getElementById("fAmount").value = "";
+      closeAppModal("addFormModal");
+      renderAll();
+      switchView("view-people");
+    });
+
+    // Bulk WA
+    document.getElementById("bulkWaBtn").addEventListener("click", () => {
+      const jp = document.getElementById("jpayInput").value;
+      alert(`سيتم فتح رسائل تذكير جماعية جاهزة باسم «${state.shopName}» مع رقم محفظة جوال باي: ${jp}`);
+    });
+
+    // PDF Sheet Modal
+    const pdfViews = {
+      active: () => `
+        <div style="text-align:center;font-weight:800;color:#059669;">${state.shopName}</div>
+        <div style="text-align:center;font-size:0.68rem;margin-bottom:6px;">ملخص الأرصدة النشطة (الزبائن والتجار) • 21-12-2026</div>
+        <div class="pdf-dual">
+          <table class="pdf-red"><thead><tr><th>الاسم</th><th>المبلغ</th></tr></thead><tbody>
+            <tr><td>أبو وائل الهمص</td><td>181 ₪</td></tr><tr><td>أبو عنان</td><td>102 ₪</td></tr><tr><td>أبو توفيق</td><td>87 ₪</td></tr><tr><td>خالد الغلبان</td><td>80 ₪</td></tr><tr><td>تحسين أبو طه</td><td>58 ₪</td></tr><tr><td>أبو عاهد الهندي</td><td>46 ₪</td></tr>
+          </tbody></table>
+          <table class="pdf-blue"><thead><tr><th>اسم التاجر</th><th>المبلغ</th></tr></thead><tbody>
+            <tr><td>يوسف مسمح</td><td>200 ₪</td></tr><tr><td>عبد الرحمن</td><td>73 ₪</td></tr><tr><td>محمد قديح</td><td>30 ₪</td></tr><tr><td>محمد سمور</td><td>24 ₪</td></tr><tr><td>ناهض عوكل</td><td>20 ₪</td></tr><tr><td>رزق</td><td>16 ₪</td></tr>
+          </tbody></table>
+        </div>`,
+      debts: () => `
+        <div style="text-align:center;font-weight:800;color:#be123c;margin-bottom:6px;">${state.shopName} — ديون اليوم (21-12-2026)</div>
+        <table class="pdf-red"><thead><tr><th>اسم الزبون</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>
+          <tr><td>يوسف</td><td>-</td><td>7 ₪</td></tr><tr style="font-weight:800;background:#ffe4e6;"><td colspan="2">إجمالي ديون الزبائن اليوم:</td><td>7 ₪</td></tr>
+        </tbody></table>
+        <div style="font-weight:800;color:#1d4ed8;margin:8px 0 4px;">2. ديون / فواتير اليوم — التجار</div>
+        <table class="pdf-blue"><thead><tr><th>اسم التاجر</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>
+          <tr><td colspan="3" style="text-align:center;">لا توجد فواتير جديدة اليوم</td></tr>
+        </tbody></table>`,
+      pays: () => `
+        <div style="text-align:center;font-weight:800;color:#0f766e;margin-bottom:6px;">${state.shopName} — دفعات اليوم</div>
+        <table class="pdf-green"><thead><tr><th>الاسم</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>
+          <tr><td>يوسف</td><td>دفعة</td><td>5 ₪</td></tr><tr><td>أحمد الأزرق</td><td>دفعة</td><td>34 ₪</td></tr><tr><td>أحمد شاكر</td><td>دفعة</td><td>17 ₪</td></tr>
+          <tr style="font-weight:800;background:#d1fae5;"><td colspan="2">إجمالي دفعات الزبائن اليوم:</td><td>56 ₪</td></tr>
+        </tbody></table>
+        <div style="font-weight:800;color:#0f766e;margin:8px 0 4px;">2. دفعات اليوم — التجار</div>
+        <table class="pdf-green"><thead><tr><th>اسم التاجر</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>
+          <tr><td>عبد الرحمن</td><td>دفعة/مرتجع</td><td>5 ₪</td></tr><tr><td>بلال شبير</td><td>دفعة/مرتجع</td><td>70 ₪</td></tr>
+          <tr style="font-weight:800;background:#d1fae5;"><td colspan="2">إجمالي دفعات التجار اليوم:</td><td>75 ₪</td></tr>
+        </tbody></table>`
+    };
+    const showPdfTab = (k) => {
+      document.getElementById("pdfSheetContent").innerHTML = pdfViews[k]();
+      document.querySelectorAll("[data-pdftab]").forEach(b => b.classList.toggle("active", b.dataset.pdftab === k));
+    };
+    document.getElementById("openPdfModalBtn").addEventListener("click", () => { showPdfTab("active"); document.getElementById("pdfSheetModal").classList.add("open"); });
+    document.querySelectorAll("[data-pdftab]").forEach(b => b.addEventListener("click", () => showPdfTab(b.dataset.pdftab)));
+
+    renderAll();
   </script>
 </body>
 </html>
