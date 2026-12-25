@@ -1,11 +1,11 @@
 import asyncio
-import base64
 import json
 import os
 import random
 import re
 import time
 import traceback
+from urllib.parse import quote
 import PIL.Image
 
 if not hasattr(PIL.Image, "ANTIALIAS"):
@@ -33,7 +33,6 @@ WEBSITE_URL = "https://abdalrhmanhjazy.github.io/Daftre/"
 DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
 WHATSAPP_URL = "https://wa.me/972598772126"
 
-# مجلد صور التطبيق الحقيقية (يُستخدم كخطة بديلة تلقائية لو تعذّر توليد صورة)
 FALLBACK_IMAGES_DIR = "screenshots/screenshots"
 
 FIRST_COMMENT_TEXT = (
@@ -85,7 +84,6 @@ def send_telegram(text):
 
 
 def clean_text_for_tts(text: str) -> str:
-    # تنظيف الإيموجي والرموز حتى لا يفشل edge-tts
     text = re.sub(r"[^\u0600-\u06FF\u0750-\u077F0-9a-zA-Z\s.,!?؟،؛:\-]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
@@ -146,10 +144,10 @@ def generate_script():
   "voiceover": "نص التعليق الصوتي الجاهز للقراءة بصوت واضح ومباشر بدون إيموجي أو نجوم",
   "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات",
   "image_prompts": [
-    "Realistic commercial vertical photo 9:16 of ...",
-    "Close-up vertical photo 9:16 of ...",
-    "Authentic vertical photo 9:16 of ...",
-    "Minimal modern vertical promotional visual 9:16 of ..."
+    "Realistic commercial vertical photo of ...",
+    "Close-up vertical photo of ...",
+    "Authentic vertical photo of ...",
+    "Minimal modern vertical promotional visual of ..."
   ]
 }}
 """
@@ -194,39 +192,33 @@ def get_fallback_app_images(count=4):
 
 
 def generate_ai_images(prompts, count=4):
-    """توليد صور مخصصة لتطبيق ديوني عبر Imagen (بنفس GEMINI_API_KEY) مع خطة بديلة من صور التطبيق الحقيقية"""
+    """توليد صور عمودية جديدة مجاناً للفيديو عبر Pollinations.ai مع خطة بديلة من صور التطبيق الحقيقية"""
     paths = []
     default_prompts = [
-        "Realistic commercial vertical photo 9:16 of a smiling Arab grocery store owner in an apron holding an Android smartphone showing a dark emerald green finance app, warm grocery shelves behind him, sharp focus",
-        "Close-up vertical photo 9:16 of a shopkeeper hand holding a smartphone inside a traditional small shop counter with a weighing scale and vegetables blurred in background, natural lighting",
-        "Authentic vertical photo 9:16 of a Middle Eastern small business owner checking customer balance on a dark mode Android phone, clean professional commercial photography",
-        "Modern vertical commercial photo 9:16 of a wooden shop counter with a sleek Android phone displaying a clean green accounting app, calculator and receipt beside it, soft natural light",
+        "Realistic commercial vertical photo of a smiling Arab grocery store owner in an apron holding an Android smartphone showing a dark emerald green finance app, warm grocery shelves behind him, sharp focus",
+        "Close-up vertical photo of a shopkeeper hand holding a smartphone inside a traditional small shop counter with a weighing scale and vegetables blurred in background, natural lighting",
+        "Authentic vertical photo of a Middle Eastern small business owner checking customer balance on a dark mode Android phone, clean professional commercial photography",
+        "Modern vertical commercial photo of a wooden shop counter with a sleek Android phone displaying a clean green accounting app, calculator and receipt beside it, soft natural light",
     ]
     use_prompts = (prompts if isinstance(prompts, list) and len(prompts) >= 1 else default_prompts)[:count]
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={GEMINI_API_KEY}"
 
     for idx, p in enumerate(use_prompts):
         out_file = f"ai_slide_{idx}.jpg"
         try:
-            payload = {
-                "instances": [{"prompt": f"{p}. No garbled text, high resolution, photorealistic."}],
-                "parameters": {"sampleCount": 1, "aspectRatio": "9:16"},
-            }
-            r = requests.post(url, json=payload, timeout=60)
-            if r.status_code == 200:
-                preds = r.json().get("predictions", [])
-                if preds and preds[0].get("bytesBase64Encoded"):
-                    img_bytes = base64.b64decode(preds[0]["bytesBase64Encoded"])
-                    with open(out_file, "wb") as f:
-                        f.write(img_bytes)
-                    paths.append(out_file)
-                    time.sleep(1.5)
-                    continue
+            encoded = quote(f"{p}, photorealistic, high resolution, commercial photography, no text")
+            seed = random.randint(1, 999999)
+            url = f"https://image.pollinations.ai/prompt/{encoded}?width=720&height=1280&seed={seed}&nologo=true"
+            r = requests.get(url, timeout=90)
+            if r.status_code == 200 and len(r.content) > 10000:
+                with open(out_file, "wb") as f:
+                    f.write(r.content)
+                paths.append(out_file)
+                time.sleep(1.5)
+                continue
+            print(f"تعذّر توليد الصورة {idx} ({r.status_code})")
         except Exception as e:
             print(f"تعذّر توليد الصورة {idx}: {e}")
 
-    # إذا لم يتولد العدد الكافي (مثلاً بسبب حصة المفتاح)، نكمل بصور تطبيقك الحقيقية
     if len(paths) < 2:
         fallbacks = get_fallback_app_images(count=count)
         if fallbacks:
@@ -234,7 +226,7 @@ def generate_ai_images(prompts, count=4):
             return fallbacks
 
     if not paths:
-        raise RuntimeError("تعذّر توليد الصور بالذكاء الاصطناعي ولا توجد صور بديلة في screenshots/screenshots.")
+        raise RuntimeError("تعذّر توليد الصور ولا توجد صور بديلة في screenshots/screenshots.")
     return paths
 
 
@@ -262,7 +254,6 @@ def build_video(img_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
     for p in img_paths:
         c = ImageClip(p).set_duration(seg_len)
         c = fit_vertical_image(c, target_w, target_h)
-        # حركة Zoom خفيفة لإعطاء حياة للصورة
         c = c.resize(lambda t: 1.0 + 0.06 * (t / seg_len)).set_position("center")
         c = CompositeVideoClip([c], size=(target_w, target_h)).set_duration(seg_len)
         clips.append(c)
