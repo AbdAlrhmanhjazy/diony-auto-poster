@@ -1,0 +1,38 @@
+name: Diony Auto Post Stories
+
+on:
+  schedule:
+    # قصتان يومياً بتوقيت فلسطين: الأولى 11:00 صباحاً والثانية 6:00 مساءً (ستوري واحد في كل مرة)
+    - cron: '0 9 * * *'
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'عدد الستوريات المراد نشرها الآن (مثلاً 12)'
+        required: false
+        default: '1'
+
+jobs:
+  post-story:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests pillow
+
+      - name: Run Story Poster
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STORY_COUNT: ${{ github.event.inputs.count || '1' }}
+        run: python post_story.py
