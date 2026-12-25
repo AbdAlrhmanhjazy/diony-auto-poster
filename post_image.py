@@ -116,7 +116,7 @@ def generate_post_content(tpl):
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته.
 - اذكر في نهاية البوست أن رابط صفحة التطبيق والتحميل والتواصل موجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
-- اكتب أيضاً وصفاً إنجليزياً واحداً (image_prompt) لتوليد صورة إعلانية مربعة (1:1) واقعية وجديدة تماماً بالذكاء الاصطناعي في محل عربي/فلسطيني تناسب هذا الموضوع، ويكون فيها صاحب محل أو يد تحمل جوال أندرويد يعرض واجهة تطبيق مالية خضراء داكنة، بدون نصوص مكسّرة أو عشوائية.
+- اكتب أيضاً وصفاً إنجليزياً واحداً (image_prompt) لتوليد صورة إعلانية مربعة (1:1) واقعية بالذكاء الاصطناعي في محل عربي/فلسطيني، صاحب محل يحمل جوال أندرويد يعرض واجهة تطبيق مالية خضراء داكنة، بدون نصوص.
 
 أعطني الرد بصيغة JSON فقط بدون أي كلام إضافي:
 {{
@@ -128,7 +128,6 @@ def generate_post_content(tpl):
 
 
 def generate_ai_image(image_prompt, out_path="post_img.jpg"):
-    """توليد صورة جديدة مجاناً في كل مرة عبر Pollinations.ai"""
     default_prompt = (
         "Realistic commercial square photo of a smiling Middle Eastern grocery store owner "
         "in an apron holding an Android smartphone showing a clean dark emerald green finance app, "
@@ -145,14 +144,12 @@ def generate_ai_image(image_prompt, out_path="post_img.jpg"):
             with open(out_path, "wb") as f:
                 f.write(r.content)
             return out_path
-        print(f"تعذّر توليد الصورة ({r.status_code})")
     except Exception as e:
         print(f"خطأ أثناء توليد الصورة: {e}")
     return None
 
 
 def create_fallback_image(tpl, out_path="post_img.png"):
-    """خطة بديلة فقط إذا تعذّر توليد الصورة عبر AI"""
     w, h = 1080, 1080
     img = Image.new("RGB", (w, h), tpl["bg"])
     draw = ImageDraw.Draw(img)
@@ -210,6 +207,28 @@ def upload_photo(img_path, caption):
     return post_id, comment_status
 
 
+def upload_photo_story(img_path):
+    with open(img_path, "rb") as f:
+        r1 = requests.post(
+            f"{GRAPH_URL}/{FB_PAGE_ID}/photos",
+            data={"access_token": FB_ACCESS_TOKEN, "published": "false"},
+            files={"source": f},
+            timeout=60,
+        )
+    r1.raise_for_status()
+    photo_id = r1.json().get("id")
+    if not photo_id:
+        raise RuntimeError(f"لم يتم استلام photo_id للقصة: {r1.text}")
+
+    r2 = requests.post(
+        f"{GRAPH_URL}/{FB_PAGE_ID}/photo_stories",
+        data={"access_token": FB_ACCESS_TOKEN, "photo_id": photo_id},
+        timeout=60,
+    )
+    r2.raise_for_status()
+    return r2.json().get("post_id") or r2.json().get("id")
+
+
 def main():
     try:
         tpl = random.choice(TEMPLATES)
@@ -220,11 +239,19 @@ def main():
             img_path = create_fallback_image(tpl, "post_img.png")
 
         post_id, comment_status = upload_photo(img_path, content["caption"])
+
+        try:
+            story_id = upload_photo_story(img_path)
+            story_status = f"✅ تم نشر الستوري: {story_id}"
+        except Exception as se:
+            story_status = f"❌ فشل الستوري: {se}"
+
         send_telegram(
             f"✅ تم نشر صورة جديدة على صفحة «تطبيق ديوني»\n"
             f"🎨 القالب: {tpl['name']}\n"
             f"🆔 ID: {post_id}\n"
             f"💬 التعليق: {comment_status}\n"
+            f"📖 الستوري: {story_status}\n"
             f"🔗 https://www.facebook.com/{post_id}"
         )
     except Exception as e:
