@@ -1,10 +1,10 @@
-import base64
 import json
 import os
 import random
 import re
 import time
 import traceback
+from urllib.parse import quote
 from PIL import Image, ImageDraw
 import requests
 
@@ -121,37 +121,33 @@ def generate_post_content(tpl):
 أعطني الرد بصيغة JSON فقط بدون أي كلام إضافي:
 {{
   "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات",
-  "image_prompt": "Realistic commercial square photo 1:1 of ..."
+  "image_prompt": "Realistic commercial square photo of ..."
 }}
 """
     return call_gemini(prompt)
 
 
 def generate_ai_image(image_prompt, out_path="post_img.jpg"):
-    """توليد صورة جديدة بالذكاء الاصطناعي في كل مرة بنفس GEMINI_API_KEY"""
+    """توليد صورة جديدة مجاناً في كل مرة عبر Pollinations.ai"""
     default_prompt = (
-        "Realistic commercial square photo 1:1 of a smiling Middle Eastern grocery store owner "
+        "Realistic commercial square photo of a smiling Middle Eastern grocery store owner "
         "in an apron holding an Android smartphone showing a clean dark emerald green finance app, "
         "warm grocery shelves in background, natural lighting, photorealistic, high resolution, no text"
     )
-    prompt = f"{image_prompt or default_prompt}. No garbled text, high resolution, photorealistic."
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={GEMINI_API_KEY}"
+    prompt = f"{image_prompt or default_prompt}, photorealistic, commercial photography, high quality, no text"
+    encoded_prompt = quote(prompt)
+    seed = random.randint(1, 999999)
+    url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=1024&height=1024&seed={seed}&nologo=true"
+
     try:
-        payload = {
-            "instances": [{"prompt": prompt}],
-            "parameters": {"sampleCount": 1, "aspectRatio": "1:1"},
-        }
-        r = requests.post(url, json=payload, timeout=60)
-        if r.status_code == 200:
-            preds = r.json().get("predictions", [])
-            if preds and preds[0].get("bytesBase64Encoded"):
-                img_bytes = base64.b64decode(preds[0]["bytesBase64Encoded"])
-                with open(out_path, "wb") as f:
-                    f.write(img_bytes)
-                return out_path
-        print(f"تعذّر توليد الصورة عبر Imagen ({r.status_code}): {r.text}")
+        r = requests.get(url, timeout=90)
+        if r.status_code == 200 and len(r.content) > 10000:
+            with open(out_path, "wb") as f:
+                f.write(r.content)
+            return out_path
+        print(f"تعذّر توليد الصورة ({r.status_code})")
     except Exception as e:
-        print(f"خطأ أثناء توليد الصورة بالذكاء الاصطناعي: {e}")
+        print(f"خطأ أثناء توليد الصورة: {e}")
     return None
 
 
@@ -219,9 +215,7 @@ def main():
         tpl = random.choice(TEMPLATES)
         content = generate_post_content(tpl)
 
-        # توليد صورة جديدة بالذكاء الاصطناعي أولاً
         img_path = generate_ai_image(content.get("image_prompt", ""), "post_img.jpg")
-        # إذا تعذّر التوليد، نستخدم الخطة البديلة من لقطات الشاشة
         if not img_path:
             img_path = create_fallback_image(tpl, "post_img.png")
 
