@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import json
 import os
 import random
@@ -15,13 +16,12 @@ from moviepy.editor import (
     AudioFileClip,
     ColorClip,
     CompositeVideoClip,
-    VideoFileClip,
+    ImageClip,
     concatenate_videoclips,
 )
 import requests
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
-PIXABAY_API_KEY = os.environ["PIXABAY_API_KEY"].strip()
 FB_PAGE_ID = os.environ["FB_PAGE_ID"].strip()
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"].strip()
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -32,6 +32,9 @@ GRAPH_URL = "https://graph.facebook.com/v21.0"
 WEBSITE_URL = "https://abdalrhmanhjazy.github.io/Daftre/"
 DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
 WHATSAPP_URL = "https://wa.me/972598772126"
+
+# مجلد صور التطبيق الحقيقية (يُستخدم كخطة بديلة تلقائية لو تعذّر توليد صورة)
+FALLBACK_IMAGES_DIR = "screenshots/screenshots"
 
 FIRST_COMMENT_TEXT = (
     "🌐 صفحة تطبيق ديوني (الشرح بالفيديو + الصور + كل الميزات):\n"
@@ -49,15 +52,6 @@ SCRIPT_ANGLES = [
     "خطوة عملية واحدة: كيف تطلّع كشف حساب PDF لزبون وتبعته واتساب في 5 ثواني بدون إحراج",
     "حماية خصوصية محلك: زر العين لإخفاء الأرقام أمام الزبائن + قفل PIN، ولو الجوال اتفرمت تتواصل مع الإدارة لاسترجاع بياناتك",
     "فصل كامل بين ديون الزبائن (لك) ومستحقات التجار (عليك) ومعرفة الرصيد الصافي فوراً بدون إنترنت بالكامل",
-]
-
-SEARCH_KEYWORDS = [
-    "small business shop",
-    "smartphone typing",
-    "money counting cash",
-    "store owner working",
-    "grocery store counter",
-    "mobile phone screen",
 ]
 
 VOICES = [
@@ -90,6 +84,12 @@ def send_telegram(text):
         pass
 
 
+def clean_text_for_tts(text: str) -> str:
+    # تنظيف الإيموجي والرموز حتى لا يفشل edge-tts
+    text = re.sub(r"[^\u0600-\u06FF\u0750-\u077F0-9a-zA-Z\s.,!?؟،؛:\-]", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def get_available_models():
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
     r = requests.get(url, timeout=20)
@@ -98,8 +98,7 @@ def get_available_models():
     models = []
     for m in r.json().get("models", []):
         if "generateContent" in m.get("supportedGenerationMethods", []):
-            name = m["name"].replace("models/", "")
-            models.append(name)
+            models.append(m["name"].replace("models/", ""))
     return models
 
 
@@ -140,24 +139,35 @@ def generate_script():
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته.
 - اختم بدعوة واضحة لمشاهدة الشرح وتحميل التطبيق من الرابط الموجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
+- اكتب أيضاً 4 أوصاف (image_prompts) باللغة الإنجليزية لتوليد 4 صور إعلانية واقعية بالذكاء الاصطناعي (بنفس أسلوب تصوير تجاري في بقالة/محل عربي، صاحب محل يحمل جوال أندرويد يعرض واجهة تطبيق مالية خضراء داكنة، بدون نصوص عشوائية مكسّرة).
 
 أعطني الرد بصيغة JSON صحيح فقط بدون أي كلام قبله أو بعده:
 {{
-  "voiceover": "نص التعليق الصوتي الجاهز للقراءة بصوت واضح ومباشر",
-  "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات"
+  "voiceover": "نص التعليق الصوتي الجاهز للقراءة بصوت واضح ومباشر بدون إيموجي أو نجوم",
+  "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات",
+  "image_prompts": [
+    "Realistic commercial vertical photo 9:16 of ...",
+    "Close-up vertical photo 9:16 of ...",
+    "Authentic vertical photo 9:16 of ...",
+    "Minimal modern vertical promotional visual 9:16 of ..."
+  ]
 }}
 """
     return call_gemini(prompt)
 
 
 async def make_voiceover(text, output_path="voice.mp3"):
+    clean_text = clean_text_for_tts(text)
+    if not clean_text:
+        raise RuntimeError("نص التعليق الصوتي فارغ بعد التنظيف.")
+
     voices = VOICES.copy()
     random.shuffle(voices)
     last_err = None
 
     for voice in voices:
         try:
-            communicate = edge_tts.Communicate(text, voice, rate="+5%")
+            communicate = edge_tts.Communicate(clean_text, voice, rate="+5%")
             await communicate.save(output_path)
             if os.path.exists(output_path) and os.path.getsize(output_path) > 1000:
                 return
@@ -168,63 +178,67 @@ async def make_voiceover(text, output_path="voice.mp3"):
     raise RuntimeError(f"فشل توليد الصوت بكل الأصوات المتاحة. آخر خطأ: {last_err}")
 
 
-def download_stock_clips(count=3):
+def get_fallback_app_images(count=4):
+    if not os.path.isdir(FALLBACK_IMAGES_DIR):
+        return []
+    valid_ext = (".jpg", ".jpeg", ".png")
+    imgs = [
+        os.path.join(FALLBACK_IMAGES_DIR, f)
+        for f in os.listdir(FALLBACK_IMAGES_DIR)
+        if f.lower().endswith(valid_ext)
+    ]
+    if not imgs:
+        return []
+    random.shuffle(imgs)
+    return imgs[:count]
+
+
+def generate_ai_images(prompts, count=4):
+    """توليد صور مخصصة لتطبيق ديوني عبر Imagen (بنفس GEMINI_API_KEY) مع خطة بديلة من صور التطبيق الحقيقية"""
     paths = []
-    used_urls = set()
-    keywords = random.sample(SEARCH_KEYWORDS, k=min(count, len(SEARCH_KEYWORDS)))
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    }
+    default_prompts = [
+        "Realistic commercial vertical photo 9:16 of a smiling Arab grocery store owner in an apron holding an Android smartphone showing a dark emerald green finance app, warm grocery shelves behind him, sharp focus",
+        "Close-up vertical photo 9:16 of a shopkeeper hand holding a smartphone inside a traditional small shop counter with a weighing scale and vegetables blurred in background, natural lighting",
+        "Authentic vertical photo 9:16 of a Middle Eastern small business owner checking customer balance on a dark mode Android phone, clean professional commercial photography",
+        "Modern vertical commercial photo 9:16 of a wooden shop counter with a sleek Android phone displaying a clean green accounting app, calculator and receipt beside it, soft natural light",
+    ]
+    use_prompts = (prompts if isinstance(prompts, list) and len(prompts) >= 1 else default_prompts)[:count]
 
-    for idx, kw in enumerate(keywords):
-        url = "https://pixabay.com/api/videos/"
-        params = {
-            "key": PIXABAY_API_KEY,
-            "q": kw,
-            "per_page": 10,
-            "video_type": "film",
-        }
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={GEMINI_API_KEY}"
+
+    for idx, p in enumerate(use_prompts):
+        out_file = f"ai_slide_{idx}.jpg"
         try:
-            r = requests.get(url, params=params, headers=headers, timeout=30)
-            if r.status_code == 429:
-                time.sleep(5)
-                continue
-            r.raise_for_status()
-            hits = r.json().get("hits", [])
-        except Exception:
-            continue
-
-        if not hits:
-            continue
-
-        random.shuffle(hits)
-        for hit in hits:
-            v_info = hit["videos"]
-            v_url = (v_info.get("medium") or v_info.get("small"))["url"]
-            if v_url in used_urls:
-                continue
-            used_urls.add(v_url)
-            path = f"bg_{idx}.mp4"
-            try:
-                vr = requests.get(v_url, headers=headers, timeout=60)
-                if vr.status_code == 429:
-                    time.sleep(4)
+            payload = {
+                "instances": [{"prompt": f"{p}. No garbled text, high resolution, photorealistic."}],
+                "parameters": {"sampleCount": 1, "aspectRatio": "9:16"},
+            }
+            r = requests.post(url, json=payload, timeout=60)
+            if r.status_code == 200:
+                preds = r.json().get("predictions", [])
+                if preds and preds[0].get("bytesBase64Encoded"):
+                    img_bytes = base64.b64decode(preds[0]["bytesBase64Encoded"])
+                    with open(out_file, "wb") as f:
+                        f.write(img_bytes)
+                    paths.append(out_file)
+                    time.sleep(1.5)
                     continue
-                vr.raise_for_status()
-                with open(path, "wb") as f:
-                    f.write(vr.content)
-                paths.append(path)
-                time.sleep(2)
-                break
-            except Exception:
-                continue
+        except Exception as e:
+            print(f"تعذّر توليد الصورة {idx}: {e}")
+
+    # إذا لم يتولد العدد الكافي (مثلاً بسبب حصة المفتاح)، نكمل بصور تطبيقك الحقيقية
+    if len(paths) < 2:
+        fallbacks = get_fallback_app_images(count=count)
+        if fallbacks:
+            print("استخدام لقطات شاشة التطبيق الحقيقية كبديل.")
+            return fallbacks
 
     if not paths:
-        raise RuntimeError("لم يتم العثور على فيديوهات مناسبة أو تم تقييد التحميل مؤقتاً من Pixabay")
+        raise RuntimeError("تعذّر توليد الصور بالذكاء الاصطناعي ولا توجد صور بديلة في screenshots/screenshots.")
     return paths
 
 
-def fit_vertical(clip, target_w=720, target_h=1280):
+def fit_vertical_image(clip, target_w=720, target_h=1280):
     clip_ratio = clip.w / clip.h
     target_ratio = target_w / target_h
     if clip_ratio > target_ratio:
@@ -238,25 +252,24 @@ def fit_vertical(clip, target_w=720, target_h=1280):
     return clip
 
 
-def build_video(bg_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
+def build_video(img_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
     target_w, target_h = 720, 1280
     audio = AudioFileClip(audio_path)
     duration = audio.duration + 0.5
+    seg_len = duration / len(img_paths)
 
     clips = []
-    for p in bg_paths:
-        c = VideoFileClip(p).without_audio()
-        c = fit_vertical(c, target_w, target_h)
-        seg_len = min(c.duration, max(6, duration / len(bg_paths)))
-        clips.append(c.subclip(0, seg_len))
+    for p in img_paths:
+        c = ImageClip(p).set_duration(seg_len)
+        c = fit_vertical_image(c, target_w, target_h)
+        # حركة Zoom خفيفة لإعطاء حياة للصورة
+        c = c.resize(lambda t: 1.0 + 0.06 * (t / seg_len)).set_position("center")
+        c = CompositeVideoClip([c], size=(target_w, target_h)).set_duration(seg_len)
+        clips.append(c)
 
-    base = concatenate_videoclips(clips, method="compose")
-    if base.duration < duration:
-        repeats = int(duration // base.duration) + 1
-        base = concatenate_videoclips([base] * repeats, method="compose")
-    base = base.subclip(0, duration)
+    base = concatenate_videoclips(clips, method="compose").subclip(0, duration)
 
-    overlay = ColorClip(size=(target_w, target_h), color=(10, 15, 25)).set_opacity(0.22).set_duration(duration)
+    overlay = ColorClip(size=(target_w, target_h), color=(10, 15, 25)).set_opacity(0.16).set_duration(duration)
 
     bar_h = 10
     progress_bar = (
@@ -317,8 +330,8 @@ def main():
     try:
         script = generate_script()
         asyncio.run(make_voiceover(script["voiceover"], "voice.mp3"))
-        bg_paths = download_stock_clips(count=3)
-        build_video(bg_paths, "voice.mp3", "final_video.mp4")
+        img_paths = generate_ai_images(script.get("image_prompts", []), count=4)
+        build_video(img_paths, "voice.mp3", "final_video.mp4")
         video_id, comment_status = upload_to_facebook("final_video.mp4", script["caption"])
         send_telegram(
             f"✅ تم نشر فيديو جديد على صفحة «تطبيق ديوني»\n"
