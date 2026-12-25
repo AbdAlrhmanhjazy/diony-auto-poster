@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import random
@@ -74,8 +75,7 @@ def get_available_models():
     models = []
     for m in r.json().get("models", []):
         if "generateContent" in m.get("supportedGenerationMethods", []):
-            name = m["name"].replace("models/", "")
-            models.append(name)
+            models.append(m["name"].replace("models/", ""))
     return models
 
 
@@ -116,16 +116,47 @@ def generate_post_content(tpl):
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته.
 - اذكر في نهاية البوست أن رابط صفحة التطبيق والتحميل والتواصل موجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
+- اكتب أيضاً وصفاً إنجليزياً واحداً (image_prompt) لتوليد صورة إعلانية مربعة (1:1) واقعية وجديدة تماماً بالذكاء الاصطناعي في محل عربي/فلسطيني تناسب هذا الموضوع، ويكون فيها صاحب محل أو يد تحمل جوال أندرويد يعرض واجهة تطبيق مالية خضراء داكنة، بدون نصوص مكسّرة أو عشوائية.
 
 أعطني الرد بصيغة JSON فقط بدون أي كلام إضافي:
 {{
-  "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات"
+  "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات",
+  "image_prompt": "Realistic commercial square photo 1:1 of ..."
 }}
 """
     return call_gemini(prompt)
 
 
-def create_image(tpl, out_path="post_img.png"):
+def generate_ai_image(image_prompt, out_path="post_img.jpg"):
+    """توليد صورة جديدة بالذكاء الاصطناعي في كل مرة بنفس GEMINI_API_KEY"""
+    default_prompt = (
+        "Realistic commercial square photo 1:1 of a smiling Middle Eastern grocery store owner "
+        "in an apron holding an Android smartphone showing a clean dark emerald green finance app, "
+        "warm grocery shelves in background, natural lighting, photorealistic, high resolution, no text"
+    )
+    prompt = f"{image_prompt or default_prompt}. No garbled text, high resolution, photorealistic."
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={GEMINI_API_KEY}"
+    try:
+        payload = {
+            "instances": [{"prompt": prompt}],
+            "parameters": {"sampleCount": 1, "aspectRatio": "1:1"},
+        }
+        r = requests.post(url, json=payload, timeout=60)
+        if r.status_code == 200:
+            preds = r.json().get("predictions", [])
+            if preds and preds[0].get("bytesBase64Encoded"):
+                img_bytes = base64.b64decode(preds[0]["bytesBase64Encoded"])
+                with open(out_path, "wb") as f:
+                    f.write(img_bytes)
+                return out_path
+        print(f"تعذّر توليد الصورة عبر Imagen ({r.status_code}): {r.text}")
+    except Exception as e:
+        print(f"خطأ أثناء توليد الصورة بالذكاء الاصطناعي: {e}")
+    return None
+
+
+def create_fallback_image(tpl, out_path="post_img.png"):
+    """خطة بديلة فقط إذا تعذّر توليد الصورة عبر AI"""
     w, h = 1080, 1080
     img = Image.new("RGB", (w, h), tpl["bg"])
     draw = ImageDraw.Draw(img)
@@ -187,7 +218,13 @@ def main():
     try:
         tpl = random.choice(TEMPLATES)
         content = generate_post_content(tpl)
-        img_path = create_image(tpl, "post_img.png")
+
+        # توليد صورة جديدة بالذكاء الاصطناعي أولاً
+        img_path = generate_ai_image(content.get("image_prompt", ""), "post_img.jpg")
+        # إذا تعذّر التوليد، نستخدم الخطة البديلة من لقطات الشاشة
+        if not img_path:
+            img_path = create_fallback_image(tpl, "post_img.png")
+
         post_id, comment_status = upload_photo(img_path, content["caption"])
         send_telegram(
             f"✅ تم نشر صورة جديدة على صفحة «تطبيق ديوني»\n"
