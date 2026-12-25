@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تطبيق ديوني — النظام الأذكى لإدارة ديون المحلات والتجار</title>
 
-  <!-- SEO & Open Graph (لمعاينة فخمة عند مشاركة الرابط على واتساب وفيسبوك) -->
+  <!-- SEO & Open Graph -->
   <meta name="description" content="تطبيق ديوني v3.8 لإدارة ديون الزبائن ومستحقات التجار بدون إنترنت، مع كشوفات PDF، وتذكيرات واتساب جاهزة مع رقم جوال باي، وحماية PIN ونسخ احتياطي Drive/JSON." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="تطبيق ديوني — النظام الأذكى لإدارة ديون المحلات والتجار" />
@@ -56,9 +56,13 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
+      transition: transform 0.3s ease;
+    }
+    header.hide-bar {
+      transform: translateY(-100%);
     }
     .nav {
       display: flex;
@@ -315,6 +319,10 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+      transition: transform 0.3s ease;
+    }
+    .mobile-bar.hide-bar {
+      transform: translateY(100%);
     }
     .mobile-bar a { padding: 11px 10px; font-size: 0.92rem; border-radius: 12px; }
     @media (max-width: 768px) {
@@ -880,6 +888,25 @@
     document.getElementById("privacyModal").addEventListener("click", (e) => {
       if (e.target.id === "privacyModal") document.getElementById("privacyModal").classList.remove("open");
     });
+
+    // إخفاء القائمة العلوية والشريط السفلي عند النزول وإظهارهما عند الصعود
+    let lastScrollY = window.scrollY;
+    const topHeader = document.querySelector("header");
+    const bottomBar = document.querySelector(".mobile-bar");
+
+    window.addEventListener("scroll", () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY > lastScrollY && currentScrollY > 80) {
+        if (topHeader) topHeader.classList.add("hide-bar");
+        if (bottomBar) bottomBar.classList.add("hide-bar");
+      } else {
+        if (topHeader) topHeader.classList.remove("hide-bar");
+        if (bottomBar) bottomBar.classList.remove("hide-bar");
+      }
+
+      lastScrollY = currentScrollY;
+    }, { passive: true });
 
     renderAll();
   </script>
