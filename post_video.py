@@ -137,7 +137,7 @@ def generate_script():
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته.
 - اختم بدعوة واضحة لمشاهدة الشرح وتحميل التطبيق من الرابط الموجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
-- اكتب أيضاً 4 أوصاف (image_prompts) باللغة الإنجليزية لتوليد 4 صور إعلانية واقعية بالذكاء الاصطناعي (بنفس أسلوب تصوير تجاري في بقالة/محل عربي، صاحب محل يحمل جوال أندرويد يعرض واجهة تطبيق مالية خضراء داكنة، بدون نصوص عشوائية مكسّرة).
+- اكتب أيضاً 4 أوصاف (image_prompts) باللغة الإنجليزية لتوليد 4 صور إعلانية واقعية بالذكاء الاصطناعي في بقالة/محل عربي، صاحب محل يحمل جوال أندرويد يعرض واجهة تطبيق مالية خضراء داكنة، بدون نصوص.
 
 أعطني الرد بصيغة JSON صحيح فقط بدون أي كلام قبله أو بعده:
 {{
@@ -192,7 +192,6 @@ def get_fallback_app_images(count=4):
 
 
 def generate_ai_images(prompts, count=4):
-    """توليد صور عمودية جديدة مجاناً للفيديو عبر Pollinations.ai مع خطة بديلة من صور التطبيق الحقيقية"""
     paths = []
     default_prompts = [
         "Realistic commercial vertical photo of a smiling Arab grocery store owner in an apron holding an Android smartphone showing a dark emerald green finance app, warm grocery shelves behind him, sharp focus",
@@ -215,14 +214,12 @@ def generate_ai_images(prompts, count=4):
                 paths.append(out_file)
                 time.sleep(1.5)
                 continue
-            print(f"تعذّر توليد الصورة {idx} ({r.status_code})")
         except Exception as e:
             print(f"تعذّر توليد الصورة {idx}: {e}")
 
     if len(paths) < 2:
         fallbacks = get_fallback_app_images(count=count)
         if fallbacks:
-            print("استخدام لقطات شاشة التطبيق الحقيقية كبديل.")
             return fallbacks
 
     if not paths:
@@ -259,7 +256,6 @@ def build_video(img_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
         clips.append(c)
 
     base = concatenate_videoclips(clips, method="compose").subclip(0, duration)
-
     overlay = ColorClip(size=(target_w, target_h), color=(10, 15, 25)).set_opacity(0.16).set_duration(duration)
 
     bar_h = 10
@@ -317,6 +313,44 @@ def upload_to_facebook(video_path, caption):
     return video_id, comment_status
 
 
+def upload_video_story(video_path):
+    r1 = requests.post(
+        f"{GRAPH_URL}/{FB_PAGE_ID}/video_stories",
+        data={"access_token": FB_ACCESS_TOKEN, "upload_phase": "start"},
+        timeout=30,
+    )
+    r1.raise_for_status()
+    data1 = r1.json()
+    video_id = data1["video_id"]
+    upload_url = data1["upload_url"]
+
+    file_size = os.path.getsize(video_path)
+    with open(video_path, "rb") as vf:
+        r2 = requests.post(
+            upload_url,
+            headers={
+                "Authorization": f"OAuth {FB_ACCESS_TOKEN}",
+                "offset": "0",
+                "file_size": str(file_size),
+            },
+            data=vf,
+            timeout=120,
+        )
+    r2.raise_for_status()
+
+    r3 = requests.post(
+        f"{GRAPH_URL}/{FB_PAGE_ID}/video_stories",
+        data={
+            "access_token": FB_ACCESS_TOKEN,
+            "upload_phase": "finish",
+            "video_id": video_id,
+        },
+        timeout=60,
+    )
+    r3.raise_for_status()
+    return video_id
+
+
 def main():
     try:
         script = generate_script()
@@ -324,10 +358,18 @@ def main():
         img_paths = generate_ai_images(script.get("image_prompts", []), count=4)
         build_video(img_paths, "voice.mp3", "final_video.mp4")
         video_id, comment_status = upload_to_facebook("final_video.mp4", script["caption"])
+
+        try:
+            story_id = upload_video_story("final_video.mp4")
+            story_status = f"✅ تم نشر ستوري الفيديو: {story_id}"
+        except Exception as se:
+            story_status = f"❌ فشل ستوري الفيديو: {se}"
+
         send_telegram(
             f"✅ تم نشر فيديو جديد على صفحة «تطبيق ديوني»\n"
             f"🆔 ID: {video_id}\n"
             f"💬 التعليق: {comment_status}\n"
+            f"📖 الستوري: {story_status}\n"
             f"🔗 https://www.facebook.com/{video_id}"
         )
     except Exception as e:
