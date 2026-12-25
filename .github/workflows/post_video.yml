@@ -2,8 +2,8 @@ name: Diony Auto Post Videos
 
 on:
   schedule:
-    # يعمل تلقائياً كل 4 ساعات في الدقيقة 30
-    - cron: '30 */4 * * *'
+    # يعمل تلقائياً مرة واحدة يومياً الساعة 8:00 مساءً بتوقيت فلسطين
+    - cron: '0 18 * * *'
   workflow_dispatch: # لتشغيله يدوياً وقت ما بدك للتجربة
 
 jobs:
@@ -24,7 +24,9 @@ jobs:
           sudo apt-get install -y fonts-dejavu fonts-noto-core ffmpeg
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          pip install --upgrade edge-tts
 
       - name: Run Video Poster
         env:
