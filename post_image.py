@@ -16,7 +16,7 @@ TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
 
-WEBSITE_URL = "https://abdalrhmanhjazy.github.io/Daftre/"
+WEBSITE_URL = "https://abdalrhmanhjazy.github.io/diony-auto-poster/"
 DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
 WHATSAPP_URL = "https://wa.me/972598772126"
 
@@ -116,12 +116,13 @@ def generate_post_content(tpl):
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته.
 - اذكر في نهاية البوست أن رابط صفحة التطبيق والتحميل والتواصل موجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
-- اكتب أيضاً وصفاً إنجليزياً واحداً (image_prompt) لتوليد صورة إعلانية مربعة (1:1) واقعية بالذكاء الاصطناعي في محل عربي/فلسطيني، صاحب محل يحمل جوال أندرويد يعرض واجهة تطبيق مالية خضراء داكنة، بدون نصوص.
+- اكتب أيضاً وصفاً إنجليزياً واحداً (image_prompt) لتوليد صورة إعلانية مربعة (1:1) عبارة عن تصميم 3D لاستعراض واجهة تطبيق مالي على هاتف أندرويد (dark emerald green & orange theme)، مع بطاقات أرصدة، أيقونات PDF، قفل PIN، وشارة عمل بدون إنترنت.
+- ممنوع منعاً باتاً وجود أي أشخاص أو وجوه أو أيادي بشرية في الصورة (ZERO humans, NO people, NO faces, NO hands).
 
 أعطني الرد بصيغة JSON فقط بدون أي كلام إضافي:
 {{
   "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات",
-  "image_prompt": "Realistic commercial square photo of ..."
+  "image_prompt": "Sleek modern 3D mobile app showcase graphic of an Android smartphone displaying a dark emerald green finance and debt management interface..."
 }}
 """
     return call_gemini(prompt)
@@ -129,21 +130,31 @@ def generate_post_content(tpl):
 
 def generate_ai_image(image_prompt, out_path="post_img.jpg"):
     default_prompt = (
-        "Realistic commercial square photo of a smiling Middle Eastern grocery store owner "
-        "in an apron holding an Android smartphone showing a clean dark emerald green finance app, "
-        "warm grocery shelves in background, natural lighting, photorealistic, high resolution, no text"
+        "Sleek modern 3D mobile app showcase square graphic of floating Android smartphones displaying "
+        "a dark emerald green and orange finance debt management app UI with balance summary cards, "
+        "PDF export icon, security PIN lock shield icon, offline cloud badge, clean dark gradient background, "
+        "professional commercial app presentation, zero humans, no people, no faces, no hands"
     )
-    prompt = f"{image_prompt or default_prompt}, photorealistic, commercial photography, high quality, no text"
+    prompt = (
+        f"{image_prompt or default_prompt}, 3D mobile app mockup, UI showcase graphic, "
+        "dark emerald green and orange accents, clean dark background, high resolution, "
+        "no humans, no people, no faces, no hands"
+    )
     encoded_prompt = quote(prompt)
     seed = random.randint(1, 999999)
     url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=1024&height=1024&seed={seed}&nologo=true"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    }
 
     try:
-        r = requests.get(url, timeout=90)
+        r = requests.get(url, headers=headers, timeout=90)
         if r.status_code == 200 and len(r.content) > 10000:
             with open(out_path, "wb") as f:
                 f.write(r.content)
             return out_path
+        else:
+            print(f"فشل Pollinations: status={r.status_code}, size={len(r.content)}")
     except Exception as e:
         print(f"خطأ أثناء توليد الصورة: {e}")
     return None
