@@ -29,7 +29,7 @@ TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 GRAPH_URL = "https://graph.facebook.com/v21.0"
 
-WEBSITE_URL = "https://abdalrhmanhjazy.github.io/Daftre/"
+WEBSITE_URL = "https://abdalrhmanhjazy.github.io/diony-auto-poster/"
 DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
 WHATSAPP_URL = "https://wa.me/972598772126"
 
@@ -137,17 +137,18 @@ def generate_script():
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته.
 - اختم بدعوة واضحة لمشاهدة الشرح وتحميل التطبيق من الرابط الموجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
-- اكتب أيضاً 4 أوصاف (image_prompts) باللغة الإنجليزية لتوليد 4 صور إعلانية واقعية بالذكاء الاصطناعي في بقالة/محل عربي، صاحب محل يحمل جوال أندرويد يعرض واجهة تطبيق مالية خضراء داكنة، بدون نصوص.
+- اكتب 4 أوصاف (image_prompts) باللغة الإنجليزية لتوليد 4 صور تسويقية عمودية (9:16) عبارة عن تصاميم 3D لواجهات تطبيق مالي على هاتف أندرويد (dark emerald green & orange theme)، مع بطاقات أرصدة، أيقونات PDF، قفل PIN، وشارة عمل بدون إنترنت.
+- ممنوع منعاً باتاً وجود أي أشخاص أو وجوه أو أيادي بشرية (ZERO humans, NO people, NO faces, NO hands). بدون نصوص.
 
 أعطني الرد بصيغة JSON صحيح فقط بدون أي كلام قبله أو بعده:
 {{
   "voiceover": "نص التعليق الصوتي الجاهز للقراءة بصوت واضح ومباشر بدون إيموجي أو نجوم",
   "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات",
   "image_prompts": [
-    "Realistic commercial vertical photo of ...",
-    "Close-up vertical photo of ...",
-    "Authentic vertical photo of ...",
-    "Minimal modern vertical promotional visual of ..."
+    "Sleek modern 3D mobile app showcase vertical 9:16 of a floating Android smartphone displaying a dark emerald green finance and debt management interface, zero people, no hands",
+    "Vertical 3D UI showcase graphic of a mobile screen showing PDF statement export and WhatsApp sharing icon, dark green theme, zero people, no hands",
+    "Vertical promotional 3D graphic 9:16 of an Android phone displaying a security PIN keypad with glowing shield lock icon, emerald green and orange accents, zero people, no hands",
+    "Minimal modern vertical 3D app infographic 9:16 showing offline cloud badge, balance summary cards, calculators, dark green finance style, zero people, no hands"
   ]
 }}
 """
@@ -194,26 +195,35 @@ def get_fallback_app_images(count=4):
 def generate_ai_images(prompts, count=4):
     paths = []
     default_prompts = [
-        "Realistic commercial vertical photo of a smiling Arab grocery store owner in an apron holding an Android smartphone showing a dark emerald green finance app, warm grocery shelves behind him, sharp focus",
-        "Close-up vertical photo of a shopkeeper hand holding a smartphone inside a traditional small shop counter with a weighing scale and vegetables blurred in background, natural lighting",
-        "Authentic vertical photo of a Middle Eastern small business owner checking customer balance on a dark mode Android phone, clean professional commercial photography",
-        "Modern vertical commercial photo of a wooden shop counter with a sleek Android phone displaying a clean green accounting app, calculator and receipt beside it, soft natural light",
+        "Sleek modern 3D mobile app showcase vertical 9:16 of a floating Android smartphone displaying a dark emerald green finance and debt management interface, balance cards, zero humans, no people, no hands",
+        "Vertical 3D UI showcase graphic of a mobile screen showing PDF statement export and WhatsApp sharing icon, dark green theme, orange accents, zero humans, no people, no hands",
+        "Vertical promotional 3D graphic 9:16 of an Android phone displaying a security PIN keypad with glowing shield lock icon, emerald green and orange accents, zero humans, no people, no hands",
+        "Minimal modern vertical 3D app infographic 9:16 showing offline cloud badge, balance summary cards, calculators, dark green finance style, zero humans, no people, no hands",
     ]
     use_prompts = (prompts if isinstance(prompts, list) and len(prompts) >= 1 else default_prompts)[:count]
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    }
 
     for idx, p in enumerate(use_prompts):
         out_file = f"ai_slide_{idx}.jpg"
         try:
-            encoded = quote(f"{p}, photorealistic, high resolution, commercial photography, no text")
+            encoded = quote(
+                f"{p}, 3D mobile app mockup, professional UI showcase graphic, "
+                "dark emerald green and orange accents, vertical 9:16, high resolution, "
+                "no humans, no people, no faces, no hands, no text"
+            )
             seed = random.randint(1, 999999)
             url = f"https://image.pollinations.ai/prompt/{encoded}?width=720&height=1280&seed={seed}&nologo=true"
-            r = requests.get(url, timeout=90)
+            r = requests.get(url, headers=headers, timeout=90)
             if r.status_code == 200 and len(r.content) > 10000:
                 with open(out_file, "wb") as f:
                     f.write(r.content)
                 paths.append(out_file)
                 time.sleep(1.5)
                 continue
+            else:
+                print(f"فشل Pollinations للشريحة {idx}: status={r.status_code}, size={len(r.content)}")
         except Exception as e:
             print(f"تعذّر توليد الصورة {idx}: {e}")
 
