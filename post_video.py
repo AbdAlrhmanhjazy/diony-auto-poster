@@ -5,8 +5,8 @@ import random
 import re
 import time
 import traceback
-from urllib.parse import quote
 import PIL.Image
+from PIL import ImageDraw
 
 if not hasattr(PIL.Image, "ANTIALIAS"):
     PIL.Image.ANTIALIAS = PIL.Image.LANCZOS
@@ -32,8 +32,6 @@ GRAPH_URL = "https://graph.facebook.com/v21.0"
 WEBSITE_URL = "https://abdalrhmanhjazy.github.io/diony-auto-poster/"
 DOWNLOAD_URL = "https://github.com/AbdAlrhmanhjazy/Daftre/releases/latest/download/Diony.apk"
 WHATSAPP_URL = "https://wa.me/972598772126"
-
-FALLBACK_IMAGES_DIR = "screenshots/screenshots"
 
 FIRST_COMMENT_TEXT = (
     "🌐 صفحة تطبيق ديوني (الشرح بالفيديو + الصور + كل الميزات):\n"
@@ -67,6 +65,12 @@ HASHTAGS_POOL = [
     "#تطبيق_ديوني #احسبها_معي #ديون #محلات #بقالة",
     "#تطبيق_ديوني #نقطة_شحن #حسابات #تجارة #أندرويد",
     "#تطبيق_ديوني #بسطة_دخان #إدارة_محلات #دفتر_ديون",
+]
+
+THEMES = [
+    {"bg": (8, 36, 28), "card": (14, 58, 44), "accent": (245, 158, 11)},
+    {"bg": (6, 46, 36), "card": (12, 74, 58), "accent": (251, 146, 60)},
+    {"bg": (11, 25, 38), "card": (18, 42, 62), "accent": (34, 197, 94)},
 ]
 
 
@@ -137,19 +141,11 @@ def generate_script():
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته.
 - اختم بدعوة واضحة لمشاهدة الشرح وتحميل التطبيق من الرابط الموجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
-- اكتب 4 أوصاف (image_prompts) باللغة الإنجليزية لتوليد 4 صور تسويقية عمودية (9:16) عبارة عن تصاميم 3D لواجهات تطبيق مالي على هاتف أندرويد (dark emerald green & orange theme)، مع بطاقات أرصدة، أيقونات PDF، قفل PIN، وشارة عمل بدون إنترنت.
-- ممنوع منعاً باتاً وجود أي أشخاص أو وجوه أو أيادي بشرية (ZERO humans, NO people, NO faces, NO hands). بدون نصوص.
 
 أعطني الرد بصيغة JSON صحيح فقط بدون أي كلام قبله أو بعده:
 {{
   "voiceover": "نص التعليق الصوتي الجاهز للقراءة بصوت واضح ومباشر بدون إيموجي أو نجوم",
-  "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات",
-  "image_prompts": [
-    "Sleek modern 3D mobile app showcase vertical 9:16 of a floating Android smartphone displaying a dark emerald green finance and debt management interface, zero people, no hands",
-    "Vertical 3D UI showcase graphic of a mobile screen showing PDF statement export and WhatsApp sharing icon, dark green theme, zero people, no hands",
-    "Vertical promotional 3D graphic 9:16 of an Android phone displaying a security PIN keypad with glowing shield lock icon, emerald green and orange accents, zero people, no hands",
-    "Minimal modern vertical 3D app infographic 9:16 showing offline cloud badge, balance summary cards, calculators, dark green finance style, zero people, no hands"
-  ]
+  "caption": "وصف قصير وجذاب لمنشور الفيسبوك مع الهاشتاجات"
 }}
 """
     return call_gemini(prompt)
@@ -177,78 +173,67 @@ async def make_voiceover(text, output_path="voice.mp3"):
     raise RuntimeError(f"فشل توليد الصوت بكل الأصوات المتاحة. آخر خطأ: {last_err}")
 
 
-def get_fallback_app_images(count=4):
-    if not os.path.isdir(FALLBACK_IMAGES_DIR):
-        return []
-    valid_ext = (".jpg", ".jpeg", ".png")
-    imgs = [
-        os.path.join(FALLBACK_IMAGES_DIR, f)
-        for f in os.listdir(FALLBACK_IMAGES_DIR)
-        if f.lower().endswith(valid_ext)
-    ]
-    if not imgs:
-        return []
-    random.shuffle(imgs)
-    return imgs[:count]
+def get_framed_app_slides(count=4):
+    shots_dir = None
+    files = []
+    for path in ["screenshots/screenshots", "screenshots"]:
+        if os.path.isdir(path):
+            found = [
+                os.path.join(path, f)
+                for f in os.listdir(path)
+                if f.lower().endswith((".jpg", ".jpeg", ".png"))
+            ]
+            if found:
+                shots_dir = path
+                files = found
+                break
 
+    if not files:
+        raise RuntimeError("لا توجد لقطات شاشة داخل screenshots أو screenshots/screenshots.")
 
-def generate_ai_images(prompts, count=4):
-    paths = []
-    default_prompts = [
-        "Sleek modern 3D mobile app showcase vertical 9:16 of a floating Android smartphone displaying a dark emerald green finance and debt management interface, balance cards, zero humans, no people, no hands",
-        "Vertical 3D UI showcase graphic of a mobile screen showing PDF statement export and WhatsApp sharing icon, dark green theme, orange accents, zero humans, no people, no hands",
-        "Vertical promotional 3D graphic 9:16 of an Android phone displaying a security PIN keypad with glowing shield lock icon, emerald green and orange accents, zero humans, no people, no hands",
-        "Minimal modern vertical 3D app infographic 9:16 showing offline cloud badge, balance summary cards, calculators, dark green finance style, zero humans, no people, no hands",
-    ]
-    use_prompts = (prompts if isinstance(prompts, list) and len(prompts) >= 1 else default_prompts)[:count]
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    }
+    random.shuffle(files)
+    selected = files[:count]
+    while len(selected) < count:
+        selected.append(random.choice(files))
 
-    for idx, p in enumerate(use_prompts):
-        out_file = f"ai_slide_{idx}.jpg"
-        try:
-            encoded = quote(
-                f"{p}, 3D mobile app mockup, professional UI showcase graphic, "
-                "dark emerald green and orange accents, vertical 9:16, high resolution, "
-                "no humans, no people, no faces, no hands, no text"
-            )
-            seed = random.randint(1, 999999)
-            url = f"https://image.pollinations.ai/prompt/{encoded}?width=720&height=1280&seed={seed}&nologo=true"
-            r = requests.get(url, headers=headers, timeout=90)
-            if r.status_code == 200 and len(r.content) > 10000:
-                with open(out_file, "wb") as f:
-                    f.write(r.content)
-                paths.append(out_file)
-                time.sleep(1.5)
-                continue
-            else:
-                print(f"فشل Pollinations للشريحة {idx}: status={r.status_code}, size={len(r.content)}")
-        except Exception as e:
-            print(f"تعذّر توليد الصورة {idx}: {e}")
+    slide_paths = []
+    w, h = 720, 1280
+    theme = random.choice(THEMES)
 
-    if len(paths) < 2:
-        fallbacks = get_fallback_app_images(count=count)
-        if fallbacks:
-            return fallbacks
+    for idx, shot_path in enumerate(selected):
+        canvas = PIL.Image.new("RGB", (w, h), theme["bg"])
+        draw = ImageDraw.Draw(canvas)
 
-    if not paths:
-        raise RuntimeError("تعذّر توليد الصور ولا توجد صور بديلة في screenshots/screenshots.")
-    return paths
+        draw.rectangle([0, 0, w, 16], fill=theme["accent"])
+        draw.rectangle([0, h - 16, w, h], fill=theme["accent"])
+        draw.rounded_rectangle([32, 48, w - 32, h - 48], radius=36, fill=theme["card"], outline=theme["accent"], width=3)
 
+        shot = PIL.Image.open(shot_path).convert("RGB")
+        shot.thumbnail((560, 1020), PIL.Image.LANCZOS)
 
-def fit_vertical_image(clip, target_w=720, target_h=1280):
-    clip_ratio = clip.w / clip.h
-    target_ratio = target_w / target_h
-    if clip_ratio > target_ratio:
-        clip = clip.resize(height=target_h)
-        xc = clip.w / 2
-        clip = clip.crop(x1=xc - target_w / 2, x2=xc + target_w / 2)
-    else:
-        clip = clip.resize(width=target_w)
-        yc = clip.h / 2
-        clip = clip.crop(y1=yc - target_h / 2, y2=yc + target_h / 2)
-    return clip
+        sx = (w - shot.width) // 2
+        sy = (h - shot.height) // 2
+
+        pad = 14
+        draw.rounded_rectangle(
+            [sx - pad + 8, sy - pad + 12, sx + shot.width + pad + 8, sy + shot.height + pad + 12],
+            radius=38,
+            fill=(4, 15, 12),
+        )
+        draw.rounded_rectangle(
+            [sx - pad, sy - pad, sx + shot.width + pad, sy + shot.height + pad],
+            radius=34,
+            fill=(20, 24, 28),
+            outline=theme["accent"],
+            width=4,
+        )
+
+        canvas.paste(shot, (sx, sy))
+        out_file = f"framed_slide_{idx}.jpg"
+        canvas.save(out_file, quality=95)
+        slide_paths.append(out_file)
+
+    return slide_paths
 
 
 def build_video(img_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
@@ -260,22 +245,19 @@ def build_video(img_paths, audio_path="voice.mp3", out_path="final_video.mp4"):
     clips = []
     for p in img_paths:
         c = ImageClip(p).set_duration(seg_len)
-        c = fit_vertical_image(c, target_w, target_h)
-        c = c.resize(lambda t: 1.0 + 0.06 * (t / seg_len)).set_position("center")
+        c = c.resize(lambda t: 1.0 + 0.05 * (t / seg_len)).set_position("center")
         c = CompositeVideoClip([c], size=(target_w, target_h)).set_duration(seg_len)
         clips.append(c)
 
     base = concatenate_videoclips(clips, method="compose").subclip(0, duration)
-    overlay = ColorClip(size=(target_w, target_h), color=(10, 15, 25)).set_opacity(0.16).set_duration(duration)
-
     bar_h = 10
     progress_bar = (
-        ColorClip(size=(target_w, bar_h), color=(37, 211, 102))
+        ColorClip(size=(target_w, bar_h), color=(245, 158, 11))
         .set_duration(duration)
         .set_position(lambda t: (int(-target_w + target_w * (t / duration)), target_h - bar_h))
     )
 
-    final = CompositeVideoClip([base, overlay, progress_bar]).set_audio(audio)
+    final = CompositeVideoClip([base, progress_bar]).set_audio(audio)
     final.write_videofile(
         out_path,
         fps=24,
@@ -365,7 +347,7 @@ def main():
     try:
         script = generate_script()
         asyncio.run(make_voiceover(script["voiceover"], "voice.mp3"))
-        img_paths = generate_ai_images(script.get("image_prompts", []), count=4)
+        img_paths = get_framed_app_slides(count=4)
         build_video(img_paths, "voice.mp3", "final_video.mp4")
         video_id, comment_status = upload_to_facebook("final_video.mp4", script["caption"])
 
