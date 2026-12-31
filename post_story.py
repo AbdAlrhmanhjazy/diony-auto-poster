@@ -1,39 +1,23 @@
 import os
 import random
-import re
 import time
 import traceback
-from urllib.parse import quote
-from PIL import Image
+from PIL import Image, ImageDraw
 import requests
 
-GEMINI_API_KEY = os.environ["GEMINI_API_KEY"].strip()
 FB_PAGE_ID = os.environ["FB_PAGE_ID"].strip()
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"].strip()
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
-# عدد الستوريات (افتراضي 1 للجدولة، أو تكتب 12 في التشغيل اليدوي)
 STORY_COUNT = int(os.environ.get("STORY_COUNT", "1").strip() or "1")
-
 GRAPH_URL = "https://graph.facebook.com/v21.0"
 
-STORY_IDEAS = [
-    "شاشة هاتف أندرويد ثلاثية الأبعاد تعرض الواجهة الرئيسية لتطبيق مالي أخضر داكن مع بطاقات إجمالي الديون والرصيد الصافي",
-    "شاشة موبايل تعرض ميزة تصدير كشف حساب PDF مع أيقونة مستند وأيقونة واتساب ثلاثية الأبعاد على خلفية خضراء داكنة",
-    "واجهة حماية الحسابات برمز PIN ولوحة أرقام سرية مع أيقونة قفل ودرع حماية لامع باللون الأخضر والبرتقالي",
-    "تصميم إعلاني يوضح ميزة زر العين السحري لإخفاء الأرقام وحماية خصوصية الحسابات على شاشة هاتف ذكي",
-    "تصميم 3D لهاتف أندرويد يعرض فصل ديون الزبائن عن مستحقات التجار في قوائم مرتبة وواضحة",
-    "هاتف ذكي عائم يعرض تطبيق حسابات مالية مع شارة سحابة مشطوبة للدلالة على العمل بدون إنترنت بالكامل",
-    "واجهة إضافة زبون جديد وتسجيل مبلغ دين وسداد بضغطة زر على شاشة هاتف حديث باللون الأخضر الزمردي",
-    "تصميم إنفوجرافيك عمودي لتطبيق ديون يظهر جدول كشف حساب منظم ببطاقات خضراء وبرتقالية",
-    "مقارنة بصرية بين واجهة تطبيق رقمي نظيف ومنظم على هاتف ذكي وأيقونات ورقية باهتة في الخلفية",
-    "شاشة نسخ احتياطي للبيانات واسترجاعها مع أيقونة درع وحماية رقمية بأسلوب 3D حديث",
-    "تصميم واجهة إحصائيات مالية شهرية مع رسوم بيانية بسيطة وأرقام بارزة على شاشة هاتف أندرويد",
-    "لقطة استوديو احترافية لهاتف ذكي عائم يعرض لوحة تحكم مالية خضراء داكنة مع لمسات برتقالية مضيئة",
+THEMES = [
+    {"bg": (8, 36, 28), "card": (14, 58, 44), "accent": (245, 158, 11)},
+    {"bg": (6, 46, 36), "card": (12, 74, 58), "accent": (251, 146, 60)},
+    {"bg": (11, 25, 38), "card": (18, 42, 62), "accent": (34, 197, 94)},
 ]
-
-FALLBACK_DIR = "screenshots/screenshots"
 
 
 def send_telegram(text):
@@ -49,62 +33,53 @@ def send_telegram(text):
         pass
 
 
-def get_story_prompt(idea):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}"
-    prompt = (
-        f"أعطني وصفاً إنجليزياً قصيراً (جملة واحدة فقط) لتوليد صورة عمودية 9:16 عبارة عن تصميم 3D لاستعراض واجهة تطبيق أندرويد مالي (UI mockup) "
-        f"عن هذه الفكرة: {idea}.\n"
-        f"تعليمات صارمة: ممنوع منعاً باتاً وجود أي أشخاص أو وجوه أو أيادي بشرية (ZERO humans, NO people, NO faces, NO hands).\n"
-        f"استخدم ألوان أخضر داكن (dark emerald green) مع لمسات برتقالية وخلفية داكنة نظيفة. بدون نصوص أو كلمات. أعد الجملة الإنجليزية فقط."
+def get_all_screenshots():
+    for path in ["screenshots/screenshots", "screenshots"]:
+        if os.path.isdir(path):
+            files = [
+                os.path.join(path, f)
+                for f in os.listdir(path)
+                if f.lower().endswith((".jpg", ".jpeg", ".png"))
+            ]
+            if files:
+                random.shuffle(files)
+                return files
+    raise RuntimeError("لم يتم العثور على صور داخل مجلد screenshots أو screenshots/screenshots.")
+
+
+def build_story_image(shot_path, out_path="story_img.jpg"):
+    w, h = 720, 1280
+    theme = random.choice(THEMES)
+    canvas = Image.new("RGB", (w, h), theme["bg"])
+    draw = ImageDraw.Draw(canvas)
+
+    draw.rectangle([0, 0, w, 16], fill=theme["accent"])
+    draw.rectangle([0, h - 16, w, h], fill=theme["accent"])
+    draw.rounded_rectangle([32, 48, w - 32, h - 48], radius=36, fill=theme["card"], outline=theme["accent"], width=3)
+
+    shot = Image.open(shot_path).convert("RGB")
+    shot.thumbnail((560, 1020), Image.LANCZOS)
+
+    sx = (w - shot.width) // 2
+    sy = (h - shot.height) // 2
+
+    pad = 14
+    draw.rounded_rectangle(
+        [sx - pad + 8, sy - pad + 12, sx + shot.width + pad + 8, sy + shot.height + pad + 12],
+        radius=38,
+        fill=(4, 15, 12),
     )
-    try:
-        r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=30)
-        if r.status_code == 200:
-            text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-            return re.sub(r"[\"\n`]", " ", text).strip()
-    except Exception:
-        pass
-    return (
-        "Sleek modern 3D mobile app showcase vertical 9:16 of a floating Android smartphone displaying "
-        "a dark emerald green and orange finance debt management app UI with balance summary cards, "
-        "PDF icon, security lock shield, clean dark background, zero humans, no people, no faces, no hands, no text"
+    draw.rounded_rectangle(
+        [sx - pad, sy - pad, sx + shot.width + pad, sy + shot.height + pad],
+        radius=34,
+        fill=(20, 24, 28),
+        outline=theme["accent"],
+        width=4,
     )
 
-
-def generate_story_image(idea, out_path="story_img.jpg"):
-    prompt = get_story_prompt(idea)
-    encoded = quote(
-        f"{prompt}, 3D mobile app mockup, professional UI showcase graphic, "
-        "dark emerald green and orange accents, vertical 9:16, high resolution, "
-        "no humans, no people, no faces, no hands, no text"
-    )
-    seed = random.randint(1, 999999)
-    url = f"https://image.pollinations.ai/prompt/{encoded}?width=720&height=1280&seed={seed}&nologo=true"
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    }
-    try:
-        r = requests.get(url, headers=headers, timeout=90)
-        if r.status_code == 200 and len(r.content) > 10000:
-            with open(out_path, "wb") as f:
-                f.write(r.content)
-            return out_path
-        else:
-            print(f"فشل Pollinations: status={r.status_code}, size={len(r.content)}")
-    except Exception as e:
-        print(f"خطأ أثناء توليد صورة الستوري: {e}")
-
-    if os.path.isdir(FALLBACK_DIR):
-        files = [f for f in os.listdir(FALLBACK_DIR) if f.lower().endswith((".jpg", ".jpeg", ".png"))]
-        if files:
-            shot = Image.open(os.path.join(FALLBACK_DIR, random.choice(files))).convert("RGB")
-            canvas = Image.new("RGB", (720, 1280), (15, 23, 42))
-            shot.thumbnail((660, 1180))
-            canvas.paste(shot, ((720 - shot.width) // 2, (1280 - shot.height) // 2))
-            canvas.save(out_path)
-            return out_path
-
-    raise RuntimeError("تعذّر توليد صورة الستوري ولا توجد صور بديلة.")
+    canvas.paste(shot, (sx, sy))
+    canvas.save(out_path, quality=95)
+    return out_path
 
 
 def upload_photo_story(img_path):
@@ -131,17 +106,15 @@ def upload_photo_story(img_path):
 
 def main():
     try:
-        ideas = STORY_IDEAS.copy()
-        random.shuffle(ideas)
-
+        shots = get_all_screenshots()
         success_ids = []
         failed = []
 
         for i in range(STORY_COUNT):
-            idea = ideas[i % len(ideas)]
+            shot_path = shots[i % len(shots)]
             img_file = f"story_img_{i}.jpg"
             try:
-                img_path = generate_story_image(idea, img_file)
+                img_path = build_story_image(shot_path, img_file)
                 story_id = upload_photo_story(img_path)
                 success_ids.append(story_id)
                 print(f"✅ تم نشر ستوري {i+1}/{STORY_COUNT}: {story_id}")
@@ -149,7 +122,6 @@ def main():
                 failed.append(f"#{i+1}: {e}")
                 print(f"❌ فشل ستوري {i+1}/{STORY_COUNT}: {e}")
 
-            # فاصل زمني بسيط بين كل ستوري والثانية لتفادي الحظر
             if i < STORY_COUNT - 1:
                 time.sleep(8)
 
