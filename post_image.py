@@ -4,7 +4,6 @@ import random
 import re
 import time
 import traceback
-from urllib.parse import quote
 from PIL import Image, ImageDraw
 import requests
 
@@ -29,12 +28,10 @@ FIRST_COMMENT_TEXT = (
     f"{WHATSAPP_URL}"
 )
 
-TEMPLATES = [
-    {"name": "احسبها معي", "bg": (30, 41, 59), "accent": (251, 146, 60), "tag": "سلسلة احسبها معي"},
-    {"name": "بقالات ومحلات", "bg": (15, 23, 42), "accent": (34, 197, 94), "tag": "للبقالات والمحلات"},
-    {"name": "نقط شحن الجوالات", "bg": (23, 37, 84), "accent": (56, 189, 248), "tag": "لنقط شحن الجوالات"},
-    {"name": "بسط الدخان", "bg": (24, 24, 27), "accent": (245, 158, 11), "tag": "لبسط الدخان"},
-    {"name": "مجتمع ديوني", "bg": (6, 78, 59), "accent": (110, 231, 183), "tag": "مجتمع أصحاب المحلات"},
+THEMES = [
+    {"name": "أخضر ديوني الفخم", "bg": (8, 36, 28), "card": (14, 58, 44), "accent": (245, 158, 11)},
+    {"name": "زمردي داكن", "bg": (6, 46, 36), "card": (12, 74, 58), "accent": (251, 146, 60)},
+    {"name": "كحلي مالي", "bg": (11, 25, 38), "card": (18, 42, 62), "accent": (34, 197, 94)},
 ]
 
 TOPICS = [
@@ -103,12 +100,11 @@ def call_gemini(prompt):
     raise RuntimeError(f"لم يعمل أي موديل. آخر خطأ: {last_err}")
 
 
-def generate_post_content(tpl):
+def generate_post_caption(theme):
     topic = random.choice(TOPICS)
     tags = random.choice(HASHTAGS_POOL)
     prompt = f"""
-اكتب محتوى منشور صورة تسويقية لتطبيق أندرويد اسمه «تطبيق ديوني» (يعمل بدون إنترنت بالكامل).
-الفئة/القالب: {tpl['name']}
+اكتب منشور فيسبوك تسويقي قصير وجذاب لتطبيق أندرويد اسمه «تطبيق ديوني» (يعمل بدون إنترنت بالكامل، خفيف على الجوالات).
 الموضوع الدقيق المطلوب التركيز عليه: {topic}
 
 تعليمات مهمة:
@@ -116,74 +112,60 @@ def generate_post_content(tpl):
 - عند ذكر فرمتة الجوال أو خرابه، وضّح أن الزبون يتواصل مع الإدارة لاسترجاع كل بياناته.
 - اذكر في نهاية البوست أن رابط صفحة التطبيق والتحميل والتواصل موجود في أول تعليق.
 - أضف في نهاية الـ caption هذه الهاشتاجات: {tags}
-- اكتب أيضاً وصفاً إنجليزياً واحداً (image_prompt) لتوليد صورة إعلانية مربعة (1:1) عبارة عن تصميم 3D لاستعراض واجهة تطبيق مالي على هاتف أندرويد (dark emerald green & orange theme)، مع بطاقات أرصدة، أيقونات PDF، قفل PIN، وشارة عمل بدون إنترنت.
-- ممنوع منعاً باتاً وجود أي أشخاص أو وجوه أو أيادي بشرية في الصورة (ZERO humans, NO people, NO faces, NO hands).
 
 أعطني الرد بصيغة JSON فقط بدون أي كلام إضافي:
 {{
-  "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات",
-  "image_prompt": "Sleek modern 3D mobile app showcase graphic of an Android smartphone displaying a dark emerald green finance and debt management interface..."
+  "caption": "نص المنشور الجذاب على فيسبوك مع الهاشتاجات"
 }}
 """
     return call_gemini(prompt)
 
 
-def generate_ai_image(image_prompt, out_path="post_img.jpg"):
-    default_prompt = (
-        "Sleek modern 3D mobile app showcase square graphic of floating Android smartphones displaying "
-        "a dark emerald green and orange finance debt management app UI with balance summary cards, "
-        "PDF export icon, security PIN lock shield icon, offline cloud badge, clean dark gradient background, "
-        "professional commercial app presentation, zero humans, no people, no faces, no hands"
-    )
-    prompt = (
-        f"{image_prompt or default_prompt}, 3D mobile app mockup, UI showcase graphic, "
-        "dark emerald green and orange accents, clean dark background, high resolution, "
-        "no humans, no people, no faces, no hands"
-    )
-    encoded_prompt = quote(prompt)
-    seed = random.randint(1, 999999)
-    url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=1024&height=1024&seed={seed}&nologo=true"
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    }
-
-    try:
-        r = requests.get(url, headers=headers, timeout=90)
-        if r.status_code == 200 and len(r.content) > 10000:
-            with open(out_path, "wb") as f:
-                f.write(r.content)
-            return out_path
-        else:
-            print(f"فشل Pollinations: status={r.status_code}, size={len(r.content)}")
-    except Exception as e:
-        print(f"خطأ أثناء توليد الصورة: {e}")
-    return None
+def find_screenshots_dir():
+    for path in ["screenshots/screenshots", "screenshots"]:
+        if os.path.isdir(path):
+            files = [f for f in os.listdir(path) if f.lower().endswith((".png", ".jpg", ".jpeg"))]
+            if files:
+                return path, files
+    raise RuntimeError("لم يتم العثور على صور داخل مجلد screenshots أو screenshots/screenshots.")
 
 
-def create_fallback_image(tpl, out_path="post_img.png"):
+def create_premium_app_image(theme, out_path="post_img.png"):
     w, h = 1080, 1080
-    img = Image.new("RGB", (w, h), tpl["bg"])
+    img = Image.new("RGB", (w, h), theme["bg"])
     draw = ImageDraw.Draw(img)
 
-    draw.rectangle([0, 0, w, 24], fill=tpl["accent"])
-    draw.rectangle([0, h - 24, w, h], fill=tpl["accent"])
-    draw.rounded_rectangle([60, 70, w - 60, h - 70], radius=36, outline=tpl["accent"], width=4)
+    draw.rectangle([0, 0, w, 18], fill=theme["accent"])
+    draw.rectangle([0, h - 18, w, h], fill=theme["accent"])
+    draw.rounded_rectangle([48, 48, w - 48, h - 48], radius=40, fill=theme["card"], outline=theme["accent"], width=3)
 
-    screenshots_dir = "screenshots/screenshots"
-    if not os.path.isdir(screenshots_dir):
-        screenshots_dir = "screenshots"
+    draw.ellipse([w - 220, -80, w + 80, 220], outline=theme["accent"], width=2)
+    draw.ellipse([-80, h - 220, 220, h + 80], outline=theme["accent"], width=2)
 
-    if os.path.isdir(screenshots_dir):
-        files = [f for f in os.listdir(screenshots_dir) if f.lower().endswith((".png", ".jpg", ".jpeg"))]
-        if files:
-            shot_path = os.path.join(screenshots_dir, random.choice(files))
-            shot = Image.open(shot_path).convert("RGB")
-            shot.thumbnail((680, 680))
-            sx = (w - shot.width) // 2
-            sy = (h - shot.height) // 2 + 20
-            img.paste(shot, (sx, sy))
+    shots_dir, files = find_screenshots_dir()
+    shot_path = os.path.join(shots_dir, random.choice(files))
+    shot = Image.open(shot_path).convert("RGB")
 
-    img.save(out_path)
+    shot.thumbnail((560, 860), Image.LANCZOS)
+    sx = (w - shot.width) // 2
+    sy = (h - shot.height) // 2
+
+    pad = 16
+    draw.rounded_rectangle(
+        [sx - pad + 10, sy - pad + 14, sx + shot.width + pad + 10, sy + shot.height + pad + 14],
+        radius=42,
+        fill=(4, 15, 12),
+    )
+    draw.rounded_rectangle(
+        [sx - pad, sy - pad, sx + shot.width + pad, sy + shot.height + pad],
+        radius=38,
+        fill=(20, 24, 28),
+        outline=theme["accent"],
+        width=4,
+    )
+
+    img.paste(shot, (sx, sy))
+    img.save(out_path, quality=95)
     return out_path
 
 
@@ -242,13 +224,9 @@ def upload_photo_story(img_path):
 
 def main():
     try:
-        tpl = random.choice(TEMPLATES)
-        content = generate_post_content(tpl)
-
-        img_path = generate_ai_image(content.get("image_prompt", ""), "post_img.jpg")
-        if not img_path:
-            img_path = create_fallback_image(tpl, "post_img.png")
-
+        theme = random.choice(THEMES)
+        content = generate_post_caption(theme)
+        img_path = create_premium_app_image(theme, "post_img.png")
         post_id, comment_status = upload_photo(img_path, content["caption"])
 
         try:
@@ -259,7 +237,7 @@ def main():
 
         send_telegram(
             f"✅ تم نشر صورة جديدة على صفحة «تطبيق ديوني»\n"
-            f"🎨 القالب: {tpl['name']}\n"
+            f"🎨 الثيم: {theme['name']}\n"
             f"🆔 ID: {post_id}\n"
             f"💬 التعليق: {comment_status}\n"
             f"📖 الستوري: {story_status}\n"
