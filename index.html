@@ -61,9 +61,7 @@
       border-bottom: 1px solid var(--border);
       transition: transform 0.3s ease;
     }
-    header.hide-bar {
-      transform: translateY(-100%);
-    }
+    header.hide-bar { transform: translateY(-100%); }
     .nav {
       display: flex;
       align-items: center;
@@ -239,6 +237,111 @@
     .bento-card p { font-size: 0.95rem; color: var(--muted); }
     .bento-wide p { color: #cbd5e1; }
 
+    /* Screenshots Gallery (NEW) */
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    @media (max-width: 960px) { .shots-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .shots-grid { grid-template-columns: 1fr; } }
+
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      cursor: zoom-in;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .shot-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+    .shot-img-wrap {
+      background: #0f1715;
+      border-radius: 16px;
+      padding: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shot-img-wrap img {
+      width: 100%;
+      max-height: 430px;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+    .shot-caption {
+      text-align: center;
+    }
+    .shot-caption strong {
+      display: block;
+      color: var(--navy);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .shot-caption span {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    /* Lightbox */
+    .lightbox-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox-bg.open { display: flex; }
+    .lightbox-inner {
+      position: relative;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+    }
+    .lightbox-inner img {
+      width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      background: #0f1715;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      left: -14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--navy);
+      border: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+    }
+    .lightbox-cap {
+      color: #f8fafc;
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
     /* Safe Install Guide */
     .install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; max-width: 920px; margin: 0 auto; }
     .install-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: var(--shadow-sm); display: flex; gap: 16px; align-items: flex-start; }
@@ -321,9 +424,7 @@
       box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
       transition: transform 0.3s ease;
     }
-    .mobile-bar.hide-bar {
-      transform: translateY(100%);
-    }
+    .mobile-bar.hide-bar { transform: translateY(100%); }
     .mobile-bar a { padding: 11px 10px; font-size: 0.92rem; border-radius: 12px; }
     @media (max-width: 768px) {
       .mobile-bar { display: grid; }
@@ -347,6 +448,7 @@
       <div class="brand"><span class="brand-mark">د</span>تطبيق ديوني</div>
       <nav class="nav-links">
         <a href="#features">الميزات</a>
+        <a href="#screenshots">صور التطبيق</a>
         <a href="#install-guide">طريقة التثبيت</a>
         <a href="#changelog">التحديثات</a>
         <a href="#reviews">التقييمات</a>
@@ -565,8 +667,81 @@
     </div>
   </section>
 
+  <!-- Screenshots Gallery (6 Selected Real App Screens) -->
+  <section id="screenshots" class="section-alt">
+    <div class="container">
+      <div class="section-title">
+        <span class="kicker">لقطات حقيقية من داخل التطبيق</span>
+        <h2>شاهد واجهات تطبيق ديوني v3.8 بنفسك</h2>
+        <p>اضغط على أي صورة لتكبيرها ومشاهدة التفاصيل بوضوح</p>
+      </div>
+
+      <div class="shots-grid">
+        <div class="shot-card" data-cap="التقارير والملخص العام — متابعة الديون والرصيد الصافي وآخر الحركات">
+          <div class="shot-img-wrap">
+            <img src="screenshots/screenshots/photo_12_2026-12-22_09-18-15.jpg" alt="شاشة التقارير والملخص العام في تطبيق ديوني" loading="lazy" />
+          </div>
+          <div class="shot-caption">
+            <strong>التقارير والملخص العام</strong>
+            <span>ملخص فوري للزبائن والتجار وآخر الحركات</span>
+          </div>
+        </div>
+
+        <div class="shot-card" data-cap="كشف حساب تفصيلي PDF — ملخص الأرصدة النشطة للزبائن والتجار">
+          <div class="shot-img-wrap">
+            <img src="screenshots/screenshots/photo_13_2026-12-22_09-18-15.jpg" alt="كشف حساب تفصيلي PDF في تطبيق ديوني" loading="lazy" />
+          </div>
+          <div class="shot-caption">
+            <strong>كشف شامل PDF (الأرصدة النشطة)</strong>
+            <span>فصل واضح بين الزبائن والتجار مع حفظ ومشاركة</span>
+          </div>
+        </div>
+
+        <div class="shot-card" data-cap="كشف ديون اليوم PDF — متابعة المبالغ المسجّلة اليوم">
+          <div class="shot-img-wrap">
+            <img src="screenshots/screenshots/photo_14_2026-12-22_09-18-15.jpg" alt="كشف ديون اليوم PDF في تطبيق ديوني" loading="lazy" />
+          </div>
+          <div class="shot-caption">
+            <strong>كشف ديون اليوم</strong>
+            <span>جداول جاهزة ومرتبة للحفظ أو الإرسال</span>
+          </div>
+        </div>
+
+        <div class="shot-card" data-cap="كشف دفعات اليوم PDF — حساب إجمالي التحصيل اليومي">
+          <div class="shot-img-wrap">
+            <img src="screenshots/screenshots/photo_15_2026-12-22_09-18-15.jpg" alt="كشف دفعات اليوم PDF في تطبيق ديوني" loading="lazy" />
+          </div>
+          <div class="shot-caption">
+            <strong>كشف دفعات اليوم</strong>
+            <span>مجموع دفعات الزبائن والتجار تلقائياً</span>
+          </div>
+        </div>
+
+        <div class="shot-card" data-cap="الألوان التفاعلية — 4 ثيمات للواجهة و3 ألوان للديون والدفعات">
+          <div class="shot-img-wrap">
+            <img src="screenshots/screenshots/photo_16_2026-12-22_09-18-15.jpg" alt="إعدادات الألوان والثيمات في تطبيق ديوني" loading="lazy" />
+          </div>
+          <div class="shot-caption">
+            <strong>تخصيص الألوان والمظهر</strong>
+            <span>زمردي، ملكي، بنفسجي، ونهاري</span>
+          </div>
+        </div>
+
+        <div class="shot-card" data-cap="الأمان والنسخ الاحتياطي — قفل PIN وحفظ Google Drive / JSON">
+          <div class="shot-img-wrap">
+            <img src="screenshots/screenshots/photo_18_2026-12-22_09-18-15.jpg" alt="الأمان والنسخ الاحتياطي في تطبيق ديوني" loading="lazy" />
+          </div>
+          <div class="shot-caption">
+            <strong>الأمان والنسخ الاحتياطي</strong>
+            <span>حماية PIN ونسخ Drive أو ملف JSON</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Safe Install Guide -->
-  <section id="install-guide" class="section-alt">
+  <section id="install-guide">
     <div class="container">
       <div class="section-title">
         <span class="kicker">تثبيت سريع وآمن</span>
@@ -593,7 +768,7 @@
   </section>
 
   <!-- Changelog -->
-  <section id="changelog">
+  <section id="changelog" class="section-alt">
     <div class="container">
       <div class="section-title">
         <span class="kicker">مشروع حي ومتطور</span>
@@ -617,7 +792,7 @@
   </section>
 
   <!-- Compare -->
-  <section id="compare" class="section-alt">
+  <section id="compare">
     <div class="container">
       <div class="section-title">
         <span class="kicker">لماذا التحويل الآن؟</span>
@@ -639,7 +814,7 @@
   </section>
 
   <!-- Reviews -->
-  <section id="reviews">
+  <section id="reviews" class="section-alt">
     <div class="container">
       <div class="section-title">
         <span class="kicker">شهادات حقيقية</span>
@@ -657,7 +832,7 @@
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="section-alt">
+  <section id="faq">
     <div class="container">
       <div class="section-title">
         <span class="kicker">إجابات سريعة</span>
@@ -672,7 +847,7 @@
   </section>
 
   <!-- Videos -->
-  <section id="videos">
+  <section id="videos" class="section-alt">
     <div class="container">
       <div class="section-title">
         <span class="kicker">تعلّم في دقائق</span>
@@ -711,6 +886,15 @@
       </div>
     </div>
   </footer>
+
+  <!-- Lightbox Modal for Screenshots -->
+  <div class="lightbox-bg" id="lightboxModal">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="closeLightboxBtn" aria-label="إغلاق">×</button>
+      <img id="lightboxImg" src="" alt="صورة مكبّرة من تطبيق ديوني" />
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+  </div>
 
   <!-- Privacy Modal -->
   <div class="site-modal-bg" id="privacyModal">
@@ -882,6 +1066,24 @@
     document.getElementById("openPdfModalBtn").addEventListener("click", () => { showPdfTab("active"); document.getElementById("pdfSheetModal").classList.add("open"); });
     document.querySelectorAll("[data-pdftab]").forEach(b => b.addEventListener("click", () => showPdfTab(b.dataset.pdftab)));
 
+    // Lightbox for Screenshots
+    const lbModal = document.getElementById("lightboxModal");
+    const lbImg = document.getElementById("lightboxImg");
+    const lbCap = document.getElementById("lightboxCap");
+    document.querySelectorAll(".shot-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const img = card.querySelector("img");
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = card.dataset.cap || "";
+        lbModal.classList.add("open");
+      });
+    });
+    document.getElementById("closeLightboxBtn").addEventListener("click", () => lbModal.classList.remove("open"));
+    lbModal.addEventListener("click", (e) => {
+      if (e.target.id === "lightboxModal") lbModal.classList.remove("open");
+    });
+
     // Privacy Modal
     document.getElementById("openPrivacyBtn").addEventListener("click", () => document.getElementById("privacyModal").classList.add("open"));
     document.getElementById("closePrivacyBtn").addEventListener("click", () => document.getElementById("privacyModal").classList.remove("open"));
@@ -896,7 +1098,6 @@
 
     window.addEventListener("scroll", () => {
       const currentScrollY = window.scrollY;
-
       if (currentScrollY > lastScrollY && currentScrollY > 80) {
         if (topHeader) topHeader.classList.add("hide-bar");
         if (bottomBar) bottomBar.classList.add("hide-bar");
@@ -904,7 +1105,6 @@
         if (topHeader) topHeader.classList.remove("hide-bar");
         if (bottomBar) bottomBar.classList.remove("hide-bar");
       }
-
       lastScrollY = currentScrollY;
     }, { passive: true });
 
